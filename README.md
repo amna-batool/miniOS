@@ -28,3 +28,15 @@ Every error prints: `ERR <code>: <message>`
 
 ## Known limitations
 (to be filled in as we go)
+
+## Error codes
+| Code | Meaning |
+|---|---|
+| 1 | unknown command |
+| 2 | wrong number of arguments (usage) |
+| 3 | invalid number |
+| 4 | no such PID |
+| 5 | file cannot be read or has a bad format |
+| 6 | duplicate PID |
+| 7 | action not allowed in this state |
+| 99 | internal error |
