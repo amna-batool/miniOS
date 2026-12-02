@@ -1,28 +1,133 @@
 """shell.py - the MiniOS command shell (REPL).
 
-Phase 1: skeleton only (help, exit, error handling).
-Later phases add ps, spawn, kill, load, reset, sched, sync, ...
+M0 commands: help, load, ps, spawn, kill, reset, exit.
+Later phases add sched, sync, bankers, request, mem, ... (probe, bench).
 """
 import random
+
+from minios.pcb import (MiniOSError, ProcessTable, parse_int,
+                        E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL)
+
 PROMPT = "minios> "
-# Error codes (the PDF only fixes the format "ERR <code>: <message>").
-E_UNKNOWN_COMMAND = 1
-E_INTERNAL = 99
+
+HELP_TEXT = """Commands:
+  help                                        show this help
+  load <file>                                 load processes from a CSV file
+  ps                                          show the process table
+  spawn <name> <arrival> <burst> <priority>   create a process
+  kill <pid>                                  terminate a process
+  reset                                       remove all processes
+  exit                                        leave MiniOS"""
+
+
 def err(code, message):
     """Print an error in the exact required format."""
     print(f"ERR {code}: {message}")
+
+
+def usage_error(usage):
+    """Raise ERR 2 with a usage message."""
+    raise MiniOSError(E_USAGE, f"usage: {usage}")
+
+
+def show(value):
+    """Print None as '-' (value not known yet)."""
+    return "-" if value is None else str(value)
+
+
+# ---------------- command handlers (M0) ----------------
+
+def cmd_help(args, state):
+    if args:
+        usage_error("help")
+    print(HELP_TEXT)
+
+
+def cmd_exit(args, state):
+    # Only reached when exit has extra arguments (plain 'exit' is handled
+    # in execute()).
+    usage_error("exit")
+
+
+def cmd_ps(args, state):
+    """Print every PCB as a table."""
+    if args:
+        usage_error("ps")
+    procs = state["table"].all()
+    name_w = max([4] + [len(p.name) for p in procs])
+    row = "{:<5} {:<%d} {:<11} {:>7} {:>5} {:>9} {:>8} {:>9} {:>6}" % name_w
+    print(row.format("PID", "NAME", "STATE", "ARRIVAL", "BURST",
+                     "REMAINING", "PRIORITY", "FIRST_RUN", "FINISH"))
+    for p in procs:
+        print(row.format(p.pid, p.name, p.state, p.arrival, p.burst,
+                         p.remaining, p.priority, show(p.first_run),
+                         show(p.finish)))
+    if not procs:
+        print("(no processes)")
+
+
+def cmd_spawn(args, state):
+    """Create a new process (it starts in the NEW state)."""
+    if len(args) != 4:
+        usage_error("spawn <name> <arrival> <burst> <priority>")
+    arrival = parse_int(args[1], "arrival", 0)
+    burst = parse_int(args[2], "burst", 1)
+    priority = parse_int(args[3], "priority", 0)
+    pcb = state["table"].spawn(args[0], arrival, burst, priority)
+    print(f"OK: spawned PID {pcb.pid} ({pcb.name})")
+
+
+def cmd_kill(args, state):
+    if len(args) != 1:
+        usage_error("kill <pid>")
+    pid = parse_int(args[0], "pid", 1)
+    pcb = state["table"].kill(pid)
+    print(f"OK: killed PID {pcb.pid} ({pcb.name})")
+
+
+def cmd_reset(args, state):
+    if args:
+        usage_error("reset")
+    state["table"].clear()
+    print("OK: process table cleared")
+
+
+def cmd_load(args, state):
+    if len(args) != 1:
+        usage_error("load <file>")
+    count = state["table"].load(args[0])
+    print(f"OK: loaded {count} processes from {args[0]}")
+
+
+COMMANDS = {
+    "help": cmd_help,
+    "exit": cmd_exit,
+    "ps": cmd_ps,
+    "spawn": cmd_spawn,
+    "kill": cmd_kill,
+    "reset": cmd_reset,
+    "load": cmd_load,
+}
+
+
+# ---------------- the shell loop ----------------
+
 def execute(line, state):
     """Run one command line. Return False if the shell should stop."""
     parts = line.split()
     if not parts:
-        return True              # empty line: just show prompt again
-    cmd = parts[0]
-    if cmd == "exit":
+        return True              # empty line: just show the prompt again
+    cmd, args = parts[0], parts[1:]
+    if cmd == "exit" and not args:
         return False
-    if cmd == "help":
-        print("Commands: help, exit   (more coming in later phases)")
+    handler = COMMANDS.get(cmd)
+    if handler is None:
+        err(E_UNKNOWN_COMMAND, f"unknown command '{cmd}'")
         return True
-    err(E_UNKNOWN_COMMAND, f"unknown command '{cmd}'")
+    try:
+        handler(args, state)
+    except MiniOSError as exc:   # expected errors: bad input, missing pid ...
+        err(exc.code, exc.message)
     return True
 
 
@@ -30,7 +135,7 @@ def safe_execute(line, state):
     """Run a command but never let an exception kill the shell (rule C6)."""
     try:
         return execute(line, state)
-    except Exception as exc:     # last safety net
+    except Exception as exc:     # last safety net for unexpected bugs
         err(E_INTERNAL, f"internal error: {exc}")
         return True
 
@@ -41,7 +146,7 @@ def run_script(path, state):
         with open(path, "r", encoding="utf-8") as f:
             lines = f.read().splitlines()
     except OSError as exc:
-        err(E_INTERNAL, f"cannot read script '{path}': {exc.strerror}")
+        err(E_FILE, f"cannot read script '{path}': {exc.strerror}")
         return
     for line in lines:
         if not line.strip() or line.strip().startswith("#"):
@@ -49,6 +154,7 @@ def run_script(path, state):
         print(PROMPT + line)     # echo so the output reads like a session
         if not safe_execute(line, state):
             break
+
 
 def run_interactive(state):
     """Classic REPL: read a line, run it, repeat until exit or Ctrl-D."""
@@ -67,7 +173,7 @@ def run_interactive(state):
 
 def run_shell(script=None, seed=None):
     """Create the shell state and start script or interactive mode."""
-    state = {"seed": seed}
+    state = {"seed": seed, "table": ProcessTable()}
     if seed is not None:
         random.seed(seed)
     if script is not None:
