@@ -3,9 +3,10 @@
 Lecture 7 (ch. 6): the CPU scheduler picks which READY process runs next.
 Time is an integer tick counter. No time.sleep is used (rule C2).
 """
-from minios.pcb import MiniOSError, E_USAGE, E_BAD_STATE
+from minios.pcb import MiniOSError, E_USAGE, E_BAD_NUMBER, E_BAD_STATE
 
-ALGOS = ("fcfs", "sjf")      # Part 2 adds srtf, rr, priority
+ALGOS = ("fcfs", "sjf", "srtf", "rr", "priority")
+DEFAULT_QUANTUM = 4
 
 
 class Proc:
@@ -33,6 +34,22 @@ def pick_sjf(ready):
     """Shortest Job First: smallest burst, ties by arrival then PID."""
     return min(ready, key=lambda p: (p.burst, p.arrival, p.pid))
 
+
+def pick_srtf(ready):
+    """Shortest Remaining Time First: smallest remaining time,
+    ties by arrival then PID."""
+    return min(ready, key=lambda p: (p.remaining, p.arrival, p.pid))
+
+
+def pick_priority(ready):
+    """Priority: lowest number = highest priority, ties by arrival, PID."""
+    return min(ready, key=lambda p: (p.priority, p.arrival, p.pid))
+
+
+PICKERS = {"fcfs": pick_fcfs, "sjf": pick_sjf, "priority": pick_priority}
+
+
+# ---- simulation engines: each returns a timeline (one entry per tick) ----
 
 def run_nonpreemptive(procs, pick):
     """Simulate a non-preemptive algorithm tick by tick.
@@ -63,6 +80,77 @@ def run_nonpreemptive(procs, pick):
             left -= 1
     return timeline
 
+
+def run_preemptive(procs, pick):
+    """Simulate a pre-emptive algorithm (SRTF): choose again every tick."""
+    # Lecture 7 (ch. 6): pre-emptive scheduling. At every tick the
+    # scheduler looks at all arrived processes and may take the CPU away
+    # from the running one if another process is now a better choice.
+    timeline = []
+    time = 0
+    left = len(procs)
+    while left > 0:
+        ready = [p for p in procs if p.arrival <= time and p.finish is None]
+        if not ready:
+            timeline.append(None)           # CPU idle this tick
+            time += 1
+            continue
+        current = pick(ready)
+        if current.first_run is None:
+            current.first_run = time
+        timeline.append(current)
+        current.remaining -= 1
+        time += 1
+        if current.remaining == 0:
+            current.finish = time
+            left -= 1
+    return timeline
+
+
+def run_round_robin(procs, quantum):
+    """Simulate Round Robin with a time quantum."""
+    # Lecture 7 (ch. 6): Round Robin. Processes wait in a FIFO ready queue
+    # and each gets the CPU for at most `quantum` ticks. If it is not
+    # finished it goes to the back of the queue. Rule C5: arrivals at the
+    # tick a quantum ends are added BEFORE the pre-empted process.
+    waiting = sorted(procs, key=lambda p: (p.arrival, p.pid))  # not arrived
+    ready = []                  # the ready queue (front = index 0)
+    timeline = []
+    time = 0
+    current = None
+    used = 0                    # ticks used in the current quantum
+    preempted = None
+    left = len(procs)
+    while left > 0:
+        while waiting and waiting[0].arrival <= time:
+            ready.append(waiting.pop(0))        # new arrivals first
+        if preempted is not None:
+            ready.append(preempted)             # then the pre-empted one
+            preempted = None
+        if current is None and ready:
+            current = ready.pop(0)
+            used = 0
+            if current.first_run is None:
+                current.first_run = time
+        if current is None:
+            timeline.append(None)               # CPU idle this tick
+            time += 1
+            continue
+        timeline.append(current)
+        current.remaining -= 1
+        used += 1
+        time += 1
+        if current.remaining == 0:
+            current.finish = time
+            left -= 1
+            current = None
+        elif used == quantum:
+            preempted = current                 # quantum over, not finished
+            current = None
+    return timeline
+
+
+# ---- Gantt chart, switches and the main entry point ----
 
 def build_gantt(timeline):
     """Merge consecutive equal ticks into segments [start, label, end, pid]."""
@@ -95,23 +183,34 @@ def simulate(pcbs, algo, quantum=None):
     """Run a scheduling algorithm on copies of the PCBs.
     Return a dictionary with the Gantt segments, per-process results and
     the summary numbers."""
+    # Lecture 7 (ch. 6): the dispatcher. We copy the PCBs, pick the policy
+    # (FCFS, SJF, SRTF, RR or Priority) and run the tick-driven simulation.
     algo = algo.lower()
     if algo not in ALGOS:
         raise MiniOSError(E_USAGE,
                           "unknown algorithm '%s' (use %s)"
                           % (algo, "|".join(ALGOS)))
+    if quantum is None:
+        quantum = DEFAULT_QUANTUM
+    if quantum < 1:
+        raise MiniOSError(E_BAD_NUMBER, "quantum must be >= 1, got %d" % quantum)
     procs = [Proc(p) for p in pcbs if p.state != "TERMINATED"]
     if not procs:
         raise MiniOSError(E_BAD_STATE, "no runnable processes (use load or spawn)")
-    if algo == "fcfs":
-        timeline = run_nonpreemptive(procs, pick_fcfs)
+    if algo == "rr":
+        timeline = run_round_robin(procs, quantum)
+    elif algo == "srtf":
+        timeline = run_preemptive(procs, pick_srtf)
     else:
-        timeline = run_nonpreemptive(procs, pick_sjf)
+        timeline = run_nonpreemptive(procs, PICKERS[algo])
     return summarize(procs, timeline)
 
 
 def summarize(procs, timeline):
     """Compute CT, TAT, WT, RT per process and the averages."""
+    # Lecture 7 (ch. 6): scheduling criteria. CT = finish time,
+    # TAT = CT - arrival, WT = TAT - burst, RT = first run - arrival,
+    # CPU utilisation = busy ticks / total ticks, throughput = jobs / time.
     total = len(timeline)
     busy = sum(1 for p in timeline if p is not None)
     rows = []
