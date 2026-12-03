@@ -8,6 +8,8 @@ import random
 from minios.pcb import (MiniOSError, ProcessTable, parse_int,
                         E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL)
 
+from minios import scheduler
+
 PROMPT = "minios> "
 
 HELP_TEXT = """Commands:
@@ -16,6 +18,7 @@ HELP_TEXT = """Commands:
   ps                                          show the process table
   spawn <name> <arrival> <burst> <priority>   create a process
   kill <pid>                                  terminate a process
+  sched <algo> [quantum]                   
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -99,6 +102,15 @@ def cmd_load(args, state):
     print(f"OK: loaded {count} processes from {args[0]}")
 
 
+def cmd_sched(args, state):
+    """Run a scheduling algorithm on the current process table."""
+    if not args or len(args) > 2:
+        usage_error("sched <algo> [quantum]")
+    quantum = parse_int(args[1], "quantum", 1) if len(args) == 2 else None
+    result = scheduler.simulate(state["table"].all(), args[0], quantum)
+    for line in scheduler.format_result(result):
+        print(line)
+
 COMMANDS = {
     "help": cmd_help,
     "exit": cmd_exit,
@@ -107,6 +119,7 @@ COMMANDS = {
     "kill": cmd_kill,
     "reset": cmd_reset,
     "load": cmd_load,
+    "sched": cmd_sched,
 }
 
 
