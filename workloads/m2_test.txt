@@ -1,0 +1,7 @@
+help
+sync bounded-buffer
+sync race
+sync philosophers 5
+sync philosophers 4
+sync unknown
+exit

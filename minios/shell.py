@@ -9,6 +9,7 @@ from minios.pcb import (MiniOSError, ProcessTable, parse_int,
                         E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL)
 
 from minios import scheduler
+from minios import sync_lab
 
 PROMPT = "minios> "
 
@@ -19,6 +20,8 @@ HELP_TEXT = """Commands:
   spawn <name> <arrival> <burst> <priority>   create a process
   kill <pid>                                  terminate a process
   sched <algo> [quantum]                   
+ 
+  sync bounded-buffer | race | philosophers 5
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -111,6 +114,33 @@ def cmd_sched(args, state):
     for line in scheduler.format_result(result):
         print(line)
 
+
+def cmd_sync(args, state):
+    """Run an M2 synchronization demonstration."""
+
+    if not args:
+        usage_error("sync <bounded-buffer|race|philosophers 5>")
+
+    problem = args[0]
+
+    if problem == "bounded-buffer" and len(args) == 1:
+        sync_lab.run_bounded_buffer()
+
+    elif problem == "race" and len(args) == 1:
+        sync_lab.run_race()
+
+    elif problem == "philosophers" and len(args) == 2:
+        count = parse_int(args[1], "philosopher count", 1)
+
+        if count != 5:
+            usage_error("sync philosophers 5")
+
+        sync_lab.run_philosophers()
+
+    else:
+        usage_error("sync <bounded-buffer|race|philosophers 5>")
+
+
 COMMANDS = {
     "help": cmd_help,
     "exit": cmd_exit,
@@ -120,6 +150,7 @@ COMMANDS = {
     "reset": cmd_reset,
     "load": cmd_load,
     "sched": cmd_sched,
+    "sync": cmd_sync,
 }
 
 
