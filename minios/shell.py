@@ -5,11 +5,17 @@ Later phases add sched, sync, bankers, request, mem, ... (probe, bench).
 """
 import random
 
+from minios.pcb import (
+    MiniOSError, ProcessTable, parse_int,
+    E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL,
+    E_BAD_STATE
+)
 from minios.pcb import (MiniOSError, ProcessTable, parse_int,
                         E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL)
 
 from minios import scheduler
 from minios import sync_lab
+from minios import banker
 
 PROMPT = "minios> "
 
@@ -22,6 +28,8 @@ HELP_TEXT = """Commands:
   sched <algo> [quantum]                   
  
   sync bounded-buffer | race | philosophers 5
+  bankers <file>
+  request <pid> <r1 r2 ...>
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -141,6 +149,41 @@ def cmd_sync(args, state):
         usage_error("sync <bounded-buffer|race|philosophers 5>")
 
 
+def cmd_bankers(args, state):
+    """Load resource data and run Banker's safety algorithm."""
+    if len(args) != 1:
+        usage_error("bankers <file>")
+
+    system = banker.BankerSystem.load(args[0])
+    state["banker"] = system
+
+    print("AVAILABLE:", *system.available)
+    system.print_need()
+    system.print_safety()
+
+
+def cmd_request(args, state):
+    """Request resources using Banker's resource-request algorithm."""
+    if len(args) < 2:
+        usage_error("request <pid> <r1 r2 ...>")
+
+    if state.get("banker") is None:
+        raise MiniOSError(E_BAD_STATE, "run bankers <file> first")
+
+    pid = parse_int(args[0], "pid", 1)
+    request = [
+        parse_int(value, "resource request", 0)
+        for value in args[1:]
+    ]
+
+    result = state["banker"].request_resources(pid, request)
+    print(result)
+
+    if result == "GRANTED":
+        state["banker"].print_need()
+
+
+
 COMMANDS = {
     "help": cmd_help,
     "exit": cmd_exit,
@@ -151,6 +194,8 @@ COMMANDS = {
     "load": cmd_load,
     "sched": cmd_sched,
     "sync": cmd_sync,
+    "bankers": cmd_bankers,
+    "request": cmd_request,
 }
 
 
@@ -217,7 +262,11 @@ def run_interactive(state):
 
 def run_shell(script=None, seed=None):
     """Create the shell state and start script or interactive mode."""
-    state = {"seed": seed, "table": ProcessTable()}
+    state = {
+    "seed": seed,
+    "table": ProcessTable(),
+    "banker": None,
+}
     if seed is not None:
         random.seed(seed)
     if script is not None:

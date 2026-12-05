@@ -1,0 +1,12 @@
+help
+bankers workloads/bankers.txt
+request 1 1 0 2
+bankers workloads/bankers.txt
+request 1 8 0 0
+bankers workloads/bankers.txt
+request 1 4 0 0
+bankers workloads/bankers.txt
+request 1 3 3 0
+bankers workloads/bankers.txt
+request 99 0 0 0
+exit
