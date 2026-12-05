@@ -16,6 +16,7 @@ from minios.pcb import (MiniOSError, ProcessTable, parse_int,
 from minios import scheduler
 from minios import sync_lab
 from minios import banker
+from minios.memory import MemoryManager
 
 PROMPT = "minios> "
 
@@ -30,6 +31,12 @@ HELP_TEXT = """Commands:
   sync bounded-buffer | race | philosophers 5
   bankers <file>
   request <pid> <r1 r2 ...>
+  mem init <KB> | mem
+  malloc <pid> <KB> <first|best|worst>
+  free <pid>
+  pagesize <bytes>
+  pagetable <pid> <f0 f1 f2 ...>
+  translate <pid> <logical>
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -184,6 +191,60 @@ def cmd_request(args, state):
 
 
 
+
+def cmd_mem(args, state):
+    if args == ["init"]:
+        usage_error("mem init <KB>")
+    elif args and args[0] == "init":
+        if len(args) != 2:
+            usage_error("mem init <KB>")
+        state["memory"].init(parse_int(args[1], "memory size", 1))
+    elif not args:
+        state["memory"].show_memory()
+    else:
+        usage_error("mem init <KB> | mem")
+
+
+def cmd_malloc(args, state):
+    if len(args) != 3:
+        usage_error("malloc <pid> <KB> <first|best|worst>")
+    pid = parse_int(args[0], "pid", 1)
+    size = parse_int(args[1], "size", 1)
+    state["table"].get(pid)
+    state["memory"].malloc(pid, size, args[2])
+
+
+def cmd_free(args, state):
+    if len(args) != 1:
+        usage_error("free <pid>")
+    state["memory"].free(parse_int(args[0], "pid", 1))
+
+
+def cmd_pagesize(args, state):
+    if len(args) != 1:
+        usage_error("pagesize <bytes>")
+    state["memory"].set_page_size(parse_int(args[0], "page size", 1))
+
+
+def cmd_pagetable(args, state):
+    if len(args) < 2:
+        usage_error("pagetable <pid> <frames>")
+    pid = parse_int(args[0], "pid", 1)
+    state["table"].get(pid)
+    frames = [parse_int(x, "frame", 0) for x in args[1:]]
+    state["memory"].set_page_table(pid, frames)
+
+
+def cmd_translate(args, state):
+    if len(args) != 2:
+        usage_error("translate <pid> <logical>")
+    pid = parse_int(args[0], "pid", 1)
+    logical = parse_int(args[1], "logical address", 0)
+    state["table"].get(pid)
+    state["memory"].translate(pid, logical)
+
+
+
 COMMANDS = {
     "help": cmd_help,
     "exit": cmd_exit,
@@ -196,6 +257,12 @@ COMMANDS = {
     "sync": cmd_sync,
     "bankers": cmd_bankers,
     "request": cmd_request,
+    "mem": cmd_mem,
+    "malloc": cmd_malloc,
+    "free": cmd_free,
+    "pagesize": cmd_pagesize,
+    "pagetable": cmd_pagetable,
+    "translate": cmd_translate,
 }
 
 
@@ -266,6 +333,7 @@ def run_shell(script=None, seed=None):
     "seed": seed,
     "table": ProcessTable(),
     "banker": None,
+    "memory": MemoryManager(),
 }
     if seed is not None:
         random.seed(seed)
