@@ -1,6 +1,6 @@
 help
 bankers workloads/bankers.txt
-request 1 1 0 2
+request 2 1 0 2
 bankers workloads/bankers.txt
 request 1 8 0 0
 bankers workloads/bankers.txt

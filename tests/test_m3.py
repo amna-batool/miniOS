@@ -40,7 +40,7 @@ def test_sample_is_safe():
 def test_request_granted():
     system = banker.BankerSystem.load(SAMPLE)
 
-    result = system.request_resources(1, [1, 0, 2])
+    result = system.request_resources(2, [1, 0, 2])
 
     assert result == "GRANTED"
     assert system.available == [2, 3, 0]
@@ -111,7 +111,7 @@ def test_shell_request_command(capsys):
     shell.safe_execute("bankers workloads/bankers.txt", state)
     capsys.readouterr()
 
-    shell.safe_execute("request 1 1 0 2", state)
+    shell.safe_execute("request 2 1 0 2", state)
 
     output = capsys.readouterr().out
     assert "GRANTED" in output
@@ -120,6 +120,6 @@ def test_shell_request_command(capsys):
 def test_shell_request_before_loading(capsys):
     state = {"seed": None, "table": ProcessTable(), "banker": None}
 
-    shell.safe_execute("request 1 1 0 2", state)
+    shell.safe_execute("request 2 1 0 2", state)
 
     assert "ERR 7:" in capsys.readouterr().out
