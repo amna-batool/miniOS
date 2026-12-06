@@ -3,12 +3,15 @@
 MiniOS is a command-line simulator of the core operating-system subsystems:
 processes, CPU scheduling, synchronization, deadlock avoidance and memory
 management. It also contains an experiment (probe) that compares our model
-with the real Linux kernel, and a benchmark and analysis part (M6) that compares
-scheduling algorithms on different workloads.
+with the real Linux kernel, and a benchmark and analysis part (M6) that
+compares scheduling algorithms on different workloads.
 
-Requirements: Ubuntu 22.04 or 24.04, Python 3.10+, git. The core uses only the
-Python standard library. `pandas` and `matplotlib` are used only in `analysis.py`.
-The probe also needs `taskset` (util-linux); `pstree` (psmisc) is optional.
+## Requirements
+- Ubuntu 22.04 or 24.04, Python 3.10+, git
+- The core uses only the Python standard library.
+- `pandas` and `matplotlib` are used only in `analysis.py`.
+- The probe needs `taskset` (util-linux). `pstree` (psmisc) is optional.
+- `pytest` for the tests.
 
 ## How to run
     python3 -m minios                  # interactive shell
@@ -48,6 +51,34 @@ Run the tests:
 
 For `malloc` the strategy is one of: first, best, worst.
 
+## M0 - shell and process table
+- `spawn <name> <arrival> <burst> <priority>` creates a process.
+- `load <file>` reads a CSV workload with the header
+  `pid,name,arrival,burst,priority`.
+- `ps` prints the table of all PCBs. `kill <pid>` terminates a process.
+  `reset` clears the process table.
+- A lower priority number means a higher priority.
+
+## M1 - CPU scheduler
+`sched <algo> [quantum]` runs a tick-driven simulation with integer time on the
+loaded processes. Tie-break rule: earlier arrival first, then lower PID.
+It prints the Gantt chart, one row per process (PID CT TAT WT RT) and the
+averages (AVG_WT, AVG_TAT, AVG_RT, CPU_UTIL, THROUGHPUT, SWITCHES).
+
+## M2 - synchronization lab
+Real threads, locks and semaphores (`threading`):
+- `sync bounded-buffer`: producers and consumers, buffer size 5, one mutex and
+  two semaphores.
+- `sync race`: two threads increment a shared counter, first without a lock
+  (lost updates) and then with a lock (correct total).
+- `sync philosophers 5`: dining philosophers that do not deadlock.
+
+## M3 - Banker's algorithm
+- `bankers <file>` reads available, allocation and max, prints the Need matrix
+  and then `SAFE: <sequence>` or `UNSAFE`.
+- `request <pid> <r1 r2 ...>` prints GRANTED, DENIED (exceeds need),
+  DENIED (insufficient available) or DENIED (unsafe state).
+
 ## M4 - memory management and paging
 - `mem init <KB>` creates a memory of the given size.
 - `malloc <pid> <KB> <strategy>` allocates one contiguous block using first fit,
@@ -57,7 +88,8 @@ For `malloc` the strategy is one of: first, best, worst.
   (external fragmentation) and the largest hole.
 - `pagesize <bytes>` sets the page size and `pagetable <pid> <f0 f1 ...>` maps
   page 0, 1, 2 ... of a process to the given frames.
-- `translate <pid> <logical>` prints `PAGE=<p> OFFSET=<o> FRAME=<f> PHYSICAL=<addr>`
+- `translate <pid> <logical>` prints
+  `PAGE=<p> OFFSET=<o> FRAME=<f> PHYSICAL=<addr>`
   or `INVALID: page beyond page table.`
 
 Example (page size 4096, page table 5 2 7 1):
@@ -71,24 +103,43 @@ Example (page size 4096, page table 5 2 7 1):
     INVALID: page beyond page table.
 
 ## M5 - Ubuntu validation experiment
-`probe` (inside the shell) or `python3 -m minios probe` starts 3 CPU-bound and
-3 I/O-bound child processes with nice values 0, 5 and 10, all pinned to one core
-with `taskset -c 0`. For every child it reads:
-- `voluntary_ctxt_switches` and `nonvoluntary_ctxt_switches` from `/proc/<pid>/status`
-- user and system CPU time from `/proc/<pid>/stat`
-- the wall-clock completion time with `time.perf_counter`
+Our simulator is only a model, so `probe` checks it against the real Linux
+kernel. Run it with `probe` inside the shell or `python3 -m minios probe`.
 
-Output files (written to `results/`):
-- `probe.csv` - one row per child (group, nice, pid, wall_s, utime_s, stime_s,
-  voluntary, nonvoluntary), and a summary table is printed on the screen
-- `system.txt` - output of `uname -r`, `ps -eo pid,ni,pri,stat,comm` and `pstree -p`
+What it does:
+1. Starts 3 CPU-bound and 3 I/O-bound child processes with nice values
+   0, 5 and 10 in each group, all pinned to one core with `taskset -c 0`.
+2. For every child it reads
+   - `voluntary_ctxt_switches` and `nonvoluntary_ctxt_switches` from
+     `/proc/<pid>/status`
+   - user and system CPU time from `/proc/<pid>/stat`
+   - the wall-clock completion time with `time.perf_counter`
+3. Writes `results/probe.csv` (one row per child: group, nice, pid, wall_s,
+   utime_s, stime_s, voluntary, nonvoluntary) and prints a summary table.
+4. Writes `results/system.txt` with the output of `uname -r`,
+   `ps -eo pid,ni,pri,stat,comm` and `pstree -p`.
 
-Typical result: CPU-bound children have many non-voluntary switches (the kernel
-pre-empts them), I/O-bound children have about 100 voluntary switches (they
-sleep on every round), and a higher nice value makes a CPU-bound child finish later.
+Example run (the numbers change a little from run to run):
+
+    GROUP NICE   PID  WALL(s) UTIME STIME  VOL  NONVOL
+    cpu      0  10741    4.513  2.71  0.14     1     261
+    cpu      5  10742    8.346  3.69  0.12     1     347
+    cpu     10  10743    10.58  3.39  0.09     1     223
+    io       0  10744    1.618  0.02  0.05   101      11
+    io       5  10745    1.884  0.01  0.06   101      15
+    io      10  10746     2.65  0.02  0.04   101      20
+
+What the numbers show:
+- CPU-bound children have many non-voluntary switches (the kernel pre-empts
+  them) and almost no voluntary ones.
+- I/O-bound children have about 100 voluntary switches (they sleep on every
+  round) and few non-voluntary ones.
+- A higher nice value makes a CPU-bound child finish later.
+
+Each run overwrites `results/probe.csv` and `results/system.txt`.
 
 ## M6 - benchmark and analysis (status: not finished yet)
-This part follows the assignment text. It is the work of Member 3.
+This part follows the assignment text and is the work of Member 3.
 - `bench` generates 3 seeded workloads of 50 processes each: CPU-heavy (long
   bursts), interactive (many short bursts) and mixed (80% short, 20% long).
 - It runs fcfs, sjf, srtf, priority and rr on each workload, with at least 10
@@ -97,10 +148,11 @@ This part follows the assignment text. It is the work of Member 3.
   `workload,seed,algo,quantum,avg_wt,avg_tat,avg_rt,cpu_util,throughput,switches`.
 - `python3 analysis.py` reads `results/bench.csv` and saves at least 3 plots to
   `results/plots/` (average waiting time per algorithm and workload with a 95%
-  confidence interval, RR quantum versus waiting time and switches, and one more).
+  confidence interval, RR quantum versus waiting time and switches, and one
+  more).
 
 ## Error format
-Every error prints: `ERR <code>: <message>` and the shell returns to the prompt.
+Every error prints `ERR <code>: <message>` and the shell returns to the prompt.
 
 ## Error codes
 | Code | Meaning |
@@ -125,11 +177,10 @@ Every error prints: `ERR <code>: <message>` and the shell returns to the prompt.
 - `probe` needs Linux with `taskset` and `/proc`. If `pstree` is missing,
   `system.txt` says so.
 - `probe` takes about 10 to 15 seconds, because all six children share one core.
-  The numbers change a little from run to run; the trends stay the same.
 - `malloc`, `pagetable` and `translate` need the PID to exist in the process
   table first (use `spawn` or `load`).
 - `pagesize` clears all existing page tables.
-- Memory is simulated in whole KB, and there is no compaction, so external
+- Memory is simulated in whole KB and there is no compaction, so external
   fragmentation can block a request even when enough total memory is free.
 - Stretch items for M4 (TLB, page replacement) and M5 (other scheduling
   policies, 1 core versus all cores) are not implemented.
