@@ -48,3 +48,16 @@ def test_csv_header_and_rows(tmp_path):
         rows = list(csv.reader(f))
     assert rows[0] == COLUMNS
     assert len(rows) == 1 + 27
+
+
+def test_run_one_row_has_all_columns():
+    row = run_one("interactive", 1, "fcfs")
+    assert list(row.keys()) == COLUMNS
+    assert row["quantum"] == ""
+
+
+def test_hand_computed_fcfs_on_sample():
+    sample = [PCB(1, "P1", 0, 5, 2), PCB(2, "P2", 1, 3, 1),
+              PCB(3, "P3", 2, 8, 4), PCB(4, "P4", 3, 6, 3)]
+    assert simulate(sample, "fcfs")["avg_wt"] == 5.75
+    assert simulate(sample, "sjf")["avg_wt"] == 5.25
