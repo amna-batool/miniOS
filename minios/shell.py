@@ -1,7 +1,7 @@
 """shell.py - the MiniOS command shell (REPL).
 
 M0 commands: help, load, ps, spawn, kill, reset, exit.
-Later phases add sched, sync, bankers, request, mem, ... (probe, bench).
+Later phases add sched, sync, bankers, request, mem, probe, bench.
 """
 import random
 
@@ -10,12 +10,11 @@ from minios.pcb import (
     E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL,
     E_BAD_STATE
 )
-from minios.pcb import (MiniOSError, ProcessTable, parse_int,
-                        E_UNKNOWN_COMMAND, E_USAGE, E_FILE, E_INTERNAL)
 
 from minios import scheduler
 from minios import sync_lab
 from minios import banker
+from minios import probe
 from minios.memory import MemoryManager
 
 PROMPT = "minios> "
@@ -26,8 +25,7 @@ HELP_TEXT = """Commands:
   ps                                          show the process table
   spawn <name> <arrival> <burst> <priority>   create a process
   kill <pid>                                  terminate a process
-  sched <algo> [quantum]                   
- 
+  sched <algo> [quantum]                      run a CPU scheduling algorithm
   sync bounded-buffer | race | philosophers 5
   bankers <file>
   request <pid> <r1 r2 ...>
@@ -37,6 +35,7 @@ HELP_TEXT = """Commands:
   pagesize <bytes>
   pagetable <pid> <f0 f1 f2 ...>
   translate <pid> <logical>
+  probe                                       run the Linux validation experiment
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -190,8 +189,6 @@ def cmd_request(args, state):
         state["banker"].print_need()
 
 
-
-
 def cmd_mem(args, state):
     if args == ["init"]:
         usage_error("mem init <KB>")
@@ -244,6 +241,12 @@ def cmd_translate(args, state):
     state["memory"].translate(pid, logical)
 
 
+def cmd_probe(args, state):
+    """M5: run the real-Linux experiment (nice, context switches)."""
+    if args:
+        usage_error("probe")
+    probe.run_probe()
+
 
 COMMANDS = {
     "help": cmd_help,
@@ -263,6 +266,7 @@ COMMANDS = {
     "pagesize": cmd_pagesize,
     "pagetable": cmd_pagetable,
     "translate": cmd_translate,
+    "probe": cmd_probe,
 }
 
 
@@ -330,11 +334,11 @@ def run_interactive(state):
 def run_shell(script=None, seed=None):
     """Create the shell state and start script or interactive mode."""
     state = {
-    "seed": seed,
-    "table": ProcessTable(),
-    "banker": None,
-    "memory": MemoryManager(),
-}
+        "seed": seed,
+        "table": ProcessTable(),
+        "banker": None,
+        "memory": MemoryManager(),
+    }
     if seed is not None:
         random.seed(seed)
     if script is not None:
