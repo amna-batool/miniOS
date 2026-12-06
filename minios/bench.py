@@ -132,11 +132,14 @@ def run_fairness(seeds=SEEDS):
     return rows
 
 
-def main(path="results/bench.csv"):
+def main(path="results/bench.csv", fair_path="results/fairness.csv"):
     """Run the whole benchmark and save it to results/bench.csv."""
     rows = run_benchmark()
     write_csv(rows, path)
     print("wrote %d rows to %s" % (len(rows), path))
+    fair_rows = run_fairness()
+    write_csv(fair_rows, fair_path, FAIRNESS_COLUMNS)
+    print("wrote %d rows to %s" % (len(fair_rows), fair_path))   
 
 
 if __name__ == "__main__":
