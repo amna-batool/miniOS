@@ -39,7 +39,8 @@ HELP_TEXT = """Commands:
   free <pid>
   pagesize <bytes>
   pagetable <pid> <f0 f1 f2 ...>
-  translate <pid> <logical>
+  translate <pid> <logical>\n  tlb [stats|clear]
+  tlb                                        show TLB statistics
   page <fifo|lru|opt> <frames> <pages...>
   probe                                       run the Linux validation experiment
   bench                                       run the scheduler benchmark (results/bench.csv)
@@ -315,6 +316,14 @@ def cmd_page(args, state):
         print(f"STEP {i+1}: {frames}")
 
 
+def cmd_tlb(args, state):
+    """Display Translation Lookaside Buffer statistics."""
+    if args:
+        usage_error("tlb")
+
+    state["memory"].tlb.show_stats()
+
+
 def cmd_probe(args, state):
     """M5: run the real-Linux experiment (nice, context switches)."""
     if args:
@@ -348,6 +357,7 @@ COMMANDS = {
     "pagesize": cmd_pagesize,
     "pagetable": cmd_pagetable,
     "translate": cmd_translate,
+    "tlb": cmd_tlb,
     "page": cmd_page,
     "probe": cmd_probe,
     "bench": cmd_bench,
