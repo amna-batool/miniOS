@@ -4,6 +4,9 @@ M0 commands: help, load, ps, spawn, kill, reset, exit.
 Later phases add sched, sync, bankers, request, mem, probe, bench.
 """
 import random
+import re
+import sys
+import time
 
 from minios.pcb import (
     MiniOSError, ProcessTable, parse_int,
@@ -27,7 +30,7 @@ HELP_TEXT = """Commands:
   ps                                          show the process table
   spawn <name> <arrival> <burst> <priority>   create a process
   kill <pid>                                  terminate a process
-  sched <algo> [quantum]                      run a CPU scheduling algorithm
+  sched <algo> [quantum] [--animate]          run scheduling with optional animation
   sync bounded-buffer | race | philosophers 5
   bankers <file>
   request <pid> <r1 r2 ...>
@@ -124,12 +127,50 @@ def cmd_load(args, state):
 
 
 def cmd_sched(args, state):
-    """Run a scheduling algorithm on the current process table."""
-    if not args or len(args) > 2:
-        usage_error("sched <algo> [quantum]")
-    quantum = parse_int(args[1], "quantum", 1) if len(args) == 2 else None
-    result = scheduler.simulate(state["table"].all(), args[0], quantum)
-    for line in scheduler.format_result(result):
+    """Run scheduling algorithms with optional live Gantt animation."""
+    animate = "--animate" in args
+    clean_args = [x for x in args if x != "--animate"]
+
+    if not clean_args or len(clean_args) > 2:
+        usage_error("sched <algo> [quantum] [--animate]")
+
+    quantum = (
+        parse_int(clean_args[1], "quantum", 1)
+        if len(clean_args) == 2 else None
+    )
+
+    result = scheduler.simulate(
+        state["table"].all(), clean_args[0], quantum
+    )
+    lines = scheduler.format_result(result)
+
+    if animate:
+        gantt = next(
+            (line for line in lines if line.startswith("GANTT:")),
+            None
+        )
+
+        if gantt:
+            segments = re.findall(r"\\[(\\d+)-(.+?)-(\\d+)\\]", gantt)
+
+            print("\\nLIVE GANTT ANIMATION")
+            print("=" * 45)
+
+            for begin, name, finish in segments:
+                duration = int(finish) - int(begin)
+                bar = "█" * max(1, min(duration, 20))
+
+                sys.stdout.write(
+                    f"\\r[{begin}] {bar} {name} [{finish}]"
+                )
+                sys.stdout.flush()
+                time.sleep(0.4)
+                print()
+
+            print("=" * 45)
+            print("ANIMATION COMPLETE\\n")
+
+    for line in lines:
         print(line)
 
 
