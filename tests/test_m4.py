@@ -124,3 +124,68 @@ def test_paging_errors():
     m.set_page_table(1, [3])
     with pytest.raises(MiniOSError):
         m.translate(1, -5)                # negative address
+
+
+def test_tlb_first_translation_is_miss():
+    m = MemoryManager()
+    m.set_page_size(256)
+    m.set_page_table(1, [2, 4, 6])
+
+    m.translate(1, 300)
+
+    assert m.tlb.misses == 1
+    assert m.tlb.hits == 0
+
+
+def test_tlb_repeated_translation_is_hit():
+    m = MemoryManager()
+    m.set_page_size(256)
+    m.set_page_table(1, [2, 4, 6])
+
+    m.translate(1, 300)
+    m.translate(1, 300)
+
+    assert m.tlb.misses == 1
+    assert m.tlb.hits == 1
+
+
+def test_tlb_lru_replacement():
+    from minios.tlb import TLB
+
+    tlb = TLB(capacity=4)
+
+    for page in range(4):
+        tlb.insert(1, page, page + 10)
+
+    tlb.lookup(1, 0)
+    tlb.insert(1, 4, 14)
+
+    assert (1, 0) in tlb.entries
+    assert (1, 1) not in tlb.entries
+    assert len(tlb.entries) == 4
+
+
+def test_tlb_hit_ratio():
+    from minios.tlb import TLB
+
+    tlb = TLB(capacity=4)
+    tlb.insert(1, 0, 5)
+
+    tlb.lookup(1, 0)
+    tlb.lookup(1, 1)
+
+    assert tlb.hits == 1
+    assert tlb.misses == 1
+    assert tlb.hit_ratio == 0.5
+
+
+def test_tlb_effective_access_time():
+    from minios.tlb import TLB
+
+    tlb = TLB(capacity=4)
+    tlb.insert(1, 0, 5)
+
+    tlb.lookup(1, 0)
+    tlb.lookup(1, 1)
+
+    assert tlb.effective_access_time() == 160.0
