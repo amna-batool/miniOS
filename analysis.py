@@ -108,3 +108,22 @@ def summary_table(data):
             row[algo] = round(algo_rows(data, workload, algo)["avg_wt"].mean(), 1)
         rows.append(row)
     return pd.DataFrame(rows).set_index("workload")
+
+
+def main():
+    """Make all plots from results/bench.csv and print the summary."""
+    data = load_data()
+    plot_bars(data, "avg_wt", "Average waiting time (ticks)",
+              "Average waiting time per algorithm (mean, 95% CI, 10 seeds)",
+              "avg_wait.png")
+    plot_quantum(data)
+    plot_bars(data, "avg_rt", "Average response time (ticks)",
+             "Average response time per algorithm (mean, 95% CI, 10 seeds)",
+             "avg_response.png")
+ print("Mean average waiting time (ticks), RR quantum = %d:" % RR_QUANTUM)
+    print(summary_table(data))
+    print("plots saved in %s/" % PLOT_DIR)
+
+
+if __name__ == "__main__":
+    main()
