@@ -171,7 +171,7 @@ Every error prints `ERR <code>: <message>` and the shell returns to the prompt.
 |---|---|
 | Member 1 (amna-batool) | M0, M1, M2, M3, M4 |
 | Member 2 (nayab-gul701) | M5 (probe), tests for M4 and M5, README |
-| Member 3 (TODO: name) | M6 (bench.py, analysis.py) |
+| Member 3 (Khansa279) | M6 (bench.py, analysis.py) |
 
 ## Known limitations
 - `probe` needs Linux with `taskset` and `/proc`. If `pstree` is missing,
