@@ -69,3 +69,17 @@ def run_one(kind, seed, algo, quantum=None):
         "throughput": round(result["throughput"], 6),
         "switches": result["switches"],
     }
+
+
+def run_benchmark(seeds=SEEDS):
+    """Run every algorithm on every workload for every seed."""
+    # Lecture 7 (ch. 6): comparing scheduling algorithms. Non-RR
+    # algorithms run once per seed; RR runs once per quantum value.
+    rows = []
+    for kind in WORKLOADS:
+        for seed in seeds:
+            for algo in NON_RR_ALGOS:
+                rows.append(run_one(kind, seed, algo))
+            for quantum in QUANTA:
+                rows.append(run_one(kind, seed, "rr", quantum))
+    return rows
