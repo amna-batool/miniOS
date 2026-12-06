@@ -109,6 +109,29 @@ def jain_index(waits):
     return sum(waits) ** 2 / (len(waits) * squares)
 
 
+def fairness(kind, seed, algo, quantum=None):
+    """Return the maximum waiting time and Jain's index of one run."""
+    # Lecture 7 (ch. 6): starvation and fairness. The longest wait shows
+    # which process suffers most when the scheduler favours short jobs.
+    result = simulate(make_workload(kind, seed), algo, quantum)
+    waits = [row["wt"] for row in result["rows"]]
+    return {"workload": kind, "seed": seed, "algo": algo,
+            "quantum": "" if quantum is None else quantum,
+            "max_wt": max(waits), "jain": round(jain_index(waits), 4)}
+
+
+def run_fairness(seeds=SEEDS):
+    """Fairness numbers for every algorithm, workload and seed."""
+    rows = []
+    for kind in WORKLOADS:
+        for seed in seeds:
+            for algo in NON_RR_ALGOS:
+                rows.append(fairness(kind, seed, algo))
+            for quantum in QUANTA:
+                rows.append(fairness(kind, seed, "rr", quantum))
+    return rows
+
+
 def main(path="results/bench.csv"):
     """Run the whole benchmark and save it to results/bench.csv."""
     rows = run_benchmark()
