@@ -1,0 +1,825 @@
+$ uname -r
+5.19.0-32-generic
+
+$ ps -eo pid,ni,pri,stat,comm
+    PID  NI PRI STAT COMMAND
+      1   0  19 Ss   systemd
+      2   0  19 S    kthreadd
+      3 -20  39 I<   rcu_gp
+      4 -20  39 I<   rcu_par_gp
+      5 -20  39 I<   slub_flushwq
+      6 -20  39 I<   netns
+      8 -20  39 I<   kworker/0:0H-events_highpri
+     10 -20  39 I<   mm_percpu_wq
+     11   0  19 I    rcu_tasks_kthread
+     12   0  19 I    rcu_tasks_rude_kthread
+     13   0  19 I    rcu_tasks_trace_kthread
+     14   0  19 S    ksoftirqd/0
+     15   0  19 I    rcu_preempt
+     16   - 139 S    migration/0
+     17   -  90 S    idle_inject/0
+     19   0  19 S    cpuhp/0
+     20   0  19 S    cpuhp/1
+     21   -  90 S    idle_inject/1
+     22   - 139 S    migration/1
+     23   0  19 S    ksoftirqd/1
+     25 -20  39 I<   kworker/1:0H-events_highpri
+     26   0  19 S    kdevtmpfs
+     27 -20  39 I<   inet_frag_wq
+     28   0  19 S    kauditd
+     30   0  19 S    khungtaskd
+     32   0  19 S    oom_reaper
+     34 -20  39 I<   writeback
+     35   0  19 S    kcompactd0
+     36   5  14 SN   ksmd
+     37  19   0 SN   khugepaged
+     38 -20  39 I<   kintegrityd
+     39 -20  39 I<   kblockd
+     40 -20  39 I<   blkcg_punt_bio
+     42 -20  39 I<   tpm_dev_wq
+     43 -20  39 I<   ata_sff
+     44 -20  39 I<   md
+     45 -20  39 I<   edac-poller
+     46 -20  39 I<   devfreq_wq
+     47   -  90 S    watchdogd
+     48 -20  39 I<   kworker/0:1H-kblockd
+     49   0  19 S    kswapd0
+     50   0  19 S    ecryptfs-kthread
+     57 -20  39 I<   kthrotld
+     62   -  90 S    irq/24-pciehp
+     63   -  90 S    irq/25-pciehp
+     64   -  90 S    irq/26-pciehp
+     65   -  90 S    irq/27-pciehp
+     66   -  90 S    irq/28-pciehp
+     67   -  90 S    irq/29-pciehp
+     68   -  90 S    irq/30-pciehp
+     69   -  90 S    irq/31-pciehp
+     70   -  90 S    irq/32-pciehp
+     71   -  90 S    irq/33-pciehp
+     72   -  90 S    irq/34-pciehp
+     73   -  90 S    irq/35-pciehp
+     74   -  90 S    irq/36-pciehp
+     75   -  90 S    irq/37-pciehp
+     76   -  90 S    irq/38-pciehp
+     77   -  90 S    irq/39-pciehp
+     78   -  90 S    irq/40-pciehp
+     79   -  90 S    irq/41-pciehp
+     80   -  90 S    irq/42-pciehp
+     81   -  90 S    irq/43-pciehp
+     82   -  90 S    irq/44-pciehp
+     83   -  90 S    irq/45-pciehp
+     84   -  90 S    irq/46-pciehp
+     85   -  90 S    irq/47-pciehp
+     86   -  90 S    irq/48-pciehp
+     87   -  90 S    irq/49-pciehp
+     88   -  90 S    irq/50-pciehp
+     89   -  90 S    irq/51-pciehp
+     90   -  90 S    irq/52-pciehp
+     91   -  90 S    irq/53-pciehp
+     92   -  90 S    irq/54-pciehp
+     93   -  90 S    irq/55-pciehp
+     94 -20  39 I<   acpi_thermal_pm
+     95   0  19 S    xenbus_probe
+     96   0  19 S    scsi_eh_0
+     97 -20  39 I<   scsi_tmf_0
+     98   0  19 S    scsi_eh_1
+     99 -20  39 I<   scsi_tmf_1
+    100 -20  39 I<   vfio-irqfd-clea
+    101 -20  39 I<   mld
+    102 -20  39 I<   ipv6_addrconf
+    108 -20  39 I<   kstrp
+    114 -20  39 I<   zswap-shrink
+    115 -20  39 I<   kworker/u257:0
+    161 -20  39 I<   charger_manager
+    183 -20  39 I<   kworker/1:1H-kblockd
+    207 -20  39 I<   mpt_poll_0
+    208 -20  39 I<   mpt/0
+    212   0  19 S    scsi_eh_2
+    213 -20  39 I<   scsi_tmf_2
+    214   0  19 S    scsi_eh_3
+    215 -20  39 I<   scsi_tmf_3
+    216   0  19 S    scsi_eh_4
+    217 -20  39 I<   scsi_tmf_4
+    218   0  19 S    scsi_eh_5
+    219 -20  39 I<   scsi_tmf_5
+    220   0  19 S    scsi_eh_6
+    221 -20  39 I<   scsi_tmf_6
+    222   0  19 S    scsi_eh_7
+    223 -20  39 I<   scsi_tmf_7
+    224   0  19 S    scsi_eh_8
+    225 -20  39 I<   scsi_tmf_8
+    226   0  19 S    scsi_eh_9
+    227 -20  39 I<   scsi_tmf_9
+    228   0  19 S    scsi_eh_10
+    229   0  19 S    scsi_eh_11
+    230 -20  39 I<   scsi_tmf_10
+    231 -20  39 I<   scsi_tmf_11
+    232   0  19 S    scsi_eh_12
+    233 -20  39 I<   scsi_tmf_12
+    234   0  19 S    scsi_eh_13
+    235 -20  39 I<   scsi_tmf_13
+    236   0  19 S    scsi_eh_14
+    237 -20  39 I<   scsi_tmf_14
+    238   0  19 S    scsi_eh_15
+    239 -20  39 I<   scsi_tmf_15
+    240   0  19 S    scsi_eh_16
+    241 -20  39 I<   scsi_tmf_16
+    242   0  19 S    scsi_eh_17
+    243 -20  39 I<   scsi_tmf_17
+    244   0  19 S    scsi_eh_18
+    245 -20  39 I<   scsi_tmf_18
+    246   0  19 S    scsi_eh_19
+    247 -20  39 I<   scsi_tmf_19
+    248   0  19 S    scsi_eh_20
+    249 -20  39 I<   scsi_tmf_20
+    250   0  19 S    scsi_eh_21
+    251 -20  39 I<   scsi_tmf_21
+    252   0  19 S    scsi_eh_22
+    253 -20  39 I<   scsi_tmf_22
+    254   0  19 S    scsi_eh_23
+    255 -20  39 I<   scsi_tmf_23
+    256   0  19 S    scsi_eh_24
+    257 -20  39 I<   scsi_tmf_24
+    258   0  19 S    scsi_eh_25
+    259 -20  39 I<   scsi_tmf_25
+    260   0  19 S    scsi_eh_26
+    261 -20  39 I<   scsi_tmf_26
+    262   0  19 S    scsi_eh_27
+    263 -20  39 I<   scsi_tmf_27
+    264   0  19 S    scsi_eh_28
+    265 -20  39 I<   scsi_tmf_28
+    266   0  19 S    scsi_eh_29
+    267 -20  39 I<   scsi_tmf_29
+    269   0  19 S    scsi_eh_30
+    270 -20  39 I<   scsi_tmf_30
+    271   0  19 S    scsi_eh_31
+    272 -20  39 I<   scsi_tmf_31
+    273   0  19 S    scsi_eh_32
+    274 -20  39 I<   scsi_tmf_32
+    325   0  19 S    jbd2/sda3-8
+    326 -20  39 I<   ext4-rsv-conver
+    365  -1  20 S<s  systemd-journal
+    399 -20  39 I<   ipmi-msghandler
+    402   0  19 Ssl  vmware-vmblock-
+    412   -  90 S    irq/16-vmwgfx
+    413   -  90 S    card0-crtc0
+    414   -  90 S    card0-crtc1
+    415   -  90 S    card0-crtc2
+    416   -  90 S    card0-crtc3
+    417   -  90 S    card0-crtc4
+    418   -  90 S    card0-crtc5
+    419   -  90 S    card0-crtc6
+    420   -  90 S    card0-crtc7
+    422   0  19 Ss   systemd-udevd
+    679   0  19 Ss   systemd-oomd
+    680   0  19 Ss   systemd-resolve
+    682   0  19 Ssl  systemd-timesyn
+    741   0  19 Ss   VGAuthService
+    743   0  19 Ssl  vmtoolsd
+    790 -20  39 I<   cryptd
+    814   0  19 Ssl  accounts-daemon
+    815   0  19 Ss   acpid
+    818   0  19 Ss   avahi-daemon
+    819   0  19 Ss   cron
+    822   0  19 Ss   dbus-daemon
+    823   0  19 Ssl  NetworkManager
+    845   0  19 Ssl  irqbalance
+    861   0  19 Ss   networkd-dispat
+    868   0  19 Ssl  polkitd
+    874   0  19 Ssl  power-profiles-
+    879   0  19 Ssl  rsyslogd
+    884   0  19 Ssl  snapd
+    885   0  19 Ssl  switcheroo-cont
+    893   0  19 Ss   systemd-logind
+    899   0  19 Ssl  udisksd
+    901   0  19 Ss   wpa_supplicant
+    917   0  19 S    avahi-daemon
+    942   0  19 Ssl  ModemManager
+    945   0  19 Ss   cupsd
+    975   0  19 Ssl  unattended-upgr
+    992   0  19 Ssl  gdm3
+   1103   0  19 Ssl  cups-browsed
+   1136   0  19 Ss   kerneloops
+   1139   0  19 Ss   kerneloops
+   1179   1  18 SNsl rtkit-daemon
+   1357   0  19 Ssl  upowerd
+   1404   0  19 Ssl  packagekitd
+   1547   0  19 Ssl  colord
+   1670   0  19 Sl   gdm-session-wor
+   1685   0  19 Ss   systemd
+   1686   0  19 S    (sd-pam)
+   1692   0  19 Ssl  pipewire
+   1693   0  19 Ssl  pipewire-media-
+   1694   0  19 Ssl  pulseaudio
+   1699   0  19 Sl   gnome-keyring-d
+   1709   0  19 Ss   dbus-daemon
+   1715   0  19 Ssl  xdg-document-po
+   1717   0  19 Ssl  gvfsd
+   1720   0  19 Ssl+ gdm-wayland-ses
+   1726   0  19 Ssl  xdg-permission-
+   1727   0  19 Sl+  gnome-session-b
+   1733   0  19 Sl   gvfsd-fuse
+   1738   0  19 Ss   fusermount3
+   1789   -   0 SNsl tracker-miner-f
+   1802   0  19 Ssl  gnome-session-c
+   1812   0  19 Ssl  gnome-session-b
+   1815   0  19 Ssl  gvfs-udisks2-vo
+   1826   0  19 Ssl  gvfs-gphoto2-vo
+   1833   0  19 Ssl  gvfs-mtp-volume
+   1852   0  19 Ssl  gvfs-goa-volume
+   1858   0  19 Ssl  gnome-shell
+   1861   0  19 Sl   at-spi-bus-laun
+   1863   0  19 Sl   goa-daemon
+   1872   0  19 S    dbus-daemon
+   1892   0  19 Sl   goa-identity-se
+   1895   0  19 Ssl  gvfs-afc-volume
+   1938   0  19 Ssl  snapd-desktop-i
+   1952   0  19 Sl   gnome-shell-cal
+   1993   0  19 Ssl  evolution-sourc
+   2014   0  19 Ssl  xdg-desktop-por
+   2019   0  19 Ssl  xdg-desktop-por
+   2022   0  19 Ssl  evolution-calen
+   2038   0  19 Ssl  dconf-service
+   2045   0  19 Ssl  evolution-addre
+   2055   0  19 Sl   gvfsd-trash
+   2069   0  19 Sl   gjs
+   2071   0  19 Sl   at-spi2-registr
+   2078   0  19 Ss   sh
+   2081   0  19 Sl   ibus-daemon
+   2086   0  19 Ssl  gsd-a11y-settin
+   2093   0  19 Ssl  gsd-color
+   2101   0  19 Ssl  gsd-datetime
+   2104   0  19 Ssl  gsd-housekeepin
+   2114   0  19 Ssl  gsd-keyboard
+   2115   0  19 Ssl  gsd-media-keys
+   2117   0  19 Ssl  gsd-power
+   2118   0  19 Ssl  gsd-print-notif
+   2119   0  19 Sl   evolution-alarm
+   2120   0  19 Ssl  gsd-rfkill
+   2127   0  19 Ssl  gsd-screensaver
+   2130   0  19 Sl   ibus-memconf
+   2135   0  19 Sl   ibus-extension-
+   2140   0  19 Ssl  gsd-sharing
+   2145   0  19 Ssl  gsd-smartcard
+   2147   0  19 Ssl  gsd-sound
+   2148   0  19 Sl   ibus-portal
+   2155   0  19 Sl   gsd-disk-utilit
+   2157   0  19 Ssl  gsd-wacom
+   2178   0  19 Sl   vmtoolsd
+   2210   0  19 Sl   gsd-printer
+   2254   0  19 Sl   ibus-engine-sim
+   2257   0  19 S    Xwayland
+   2259   0  19 Ssl  gvfsd-metadata
+   2285   0  19 Sl   gjs
+   2295   0  19 Ssl  xdg-desktop-por
+   2328   0  19 Ssl  gsd-xsettings
+   2383   0  19 Sl   ibus-x11
+   2463   0  19 Sl   update-notifier
+   3836   0  19 S    gnome-terminal
+   3839   0  19 Sl   gnome-terminal.
+   3844   0  19 Ssl  gnome-terminal-
+   3862   0  19 Ss+  bash
+   5208   0  19 Sl   firefox
+   5359   0  19 Sl   crashhelper
+   5441   0  19 S    forkserver
+   5446   0  19 Sl   WebExtensions
+   5454   0  19 Sl   RDD Process
+   5492   0  19 Sl   Privileged Cont
+   5516   0  19 Sl   snap
+   5662   0  19 Sl   Isolated Web Co
+   5935   0  19 Sl   Utility Process
+   6272   0  19 Sl   Isolated Web Co
+   6542   0  19 S    ssh-agent
+   7886   0  19 I    kworker/u256:2-flush-8:0
+   7889   0  19 I    kworker/1:0-mm_percpu_wq
+   7989   0  19 S    gnome-terminal
+   7992   0  19 Sl   gnome-terminal.
+   7997   0  19 Ss+  bash
+   8273   0  19 Sl   gjs
+   8315   0  19 I    kworker/0:0-mm_percpu_wq
+   9186   0  19 R    kworker/u256:1+flush-8:0
+   9329   0  19 I    kworker/u256:3-events_power_efficient
+   9403   0  19 Sl   Isolated Web Co
+   9428   0  19 I    kworker/0:2-events
+   9429   0  19 Sl   Web Content
+   9468   0  19 Sl   Web Content
+   9474   0  19 Sl   Web Content
+   9509   0  19 I    kworker/1:1-events
+   9552   0  19 Ss   bash
+   9624   0  19 S+   python
+   9625   0  19 R+   python
+   9626   5  14 RN+  python
+   9627  10   9 RN+  python
+   9628   0  19 S+   python
+   9629   5  14 SN+  python
+   9630  10   9 RN+  python
+   9632   0  19 R+   ps
+
+$ pstree -p
+systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
+           |                   `-{ModemManager}(970)
+           |-NetworkManager(823)-+-{NetworkManager}(894)
+           |                     `-{NetworkManager}(897)
+           |-VGAuthService(741)
+           |-accounts-daemon(814)-+-{accounts-daemon}(854)
+           |                      `-{accounts-daemon}(860)
+           |-acpid(815)
+           |-avahi-daemon(818)---avahi-daemon(917)
+           |-colord(1547)-+-{colord}(1548)
+           |              `-{colord}(1550)
+           |-cron(819)
+           |-cups-browsed(1103)-+-{cups-browsed}(1131)
+           |                    `-{cups-browsed}(1132)
+           |-cupsd(945)
+           |-dbus-daemon(822)
+           |-gdm3(992)-+-gdm-session-wor(1670)-+-gdm-wayland-ses(1720)-+-gnome-session-b(1727)-+-{gnome-session-b}(1794)
+           |           |                       |                       |                       `-{gnome-session-b}(1795)
+           |           |                       |                       |-{gdm-wayland-ses}(1722)
+           |           |                       |                       `-{gdm-wayland-ses}(1723)
+           |           |                       |-{gdm-session-wor}(1671)
+           |           |                       `-{gdm-session-wor}(1673)
+           |           |-{gdm3}(1001)
+           |           `-{gdm3}(1002)
+           |-gnome-keyring-d(1699)-+-ssh-agent(6542)
+           |                       |-{gnome-keyring-d}(1700)
+           |                       |-{gnome-keyring-d}(1705)
+           |                       `-{gnome-keyring-d}(1801)
+           |-irqbalance(845)---{irqbalance}(887)
+           |-kerneloops(1136)
+           |-kerneloops(1139)
+           |-networkd-dispat(861)
+           |-packagekitd(1404)-+-{packagekitd}(1409)
+           |                   `-{packagekitd}(1410)
+           |-polkitd(868)-+-{polkitd}(875)
+           |              `-{polkitd}(882)
+           |-power-profiles-(874)-+-{power-profiles-}(896)
+           |                      `-{power-profiles-}(898)
+           |-rsyslogd(879)-+-{rsyslogd}(918)
+           |               |-{rsyslogd}(919)
+           |               `-{rsyslogd}(920)
+           |-rtkit-daemon(1179)-+-{rtkit-daemon}(1183)
+           |                    `-{rtkit-daemon}(1184)
+           |-snapd(884)-+-{snapd}(921)
+           |            |-{snapd}(922)
+           |            |-{snapd}(923)
+           |            |-{snapd}(929)
+           |            |-{snapd}(974)
+           |            |-{snapd}(1018)
+           |            |-{snapd}(1019)
+           |            |-{snapd}(1344)
+           |            |-{snapd}(1369)
+           |            |-{snapd}(2850)
+           |            |-{snapd}(2852)
+           |            `-{snapd}(2950)
+           |-switcheroo-cont(885)-+-{switcheroo-cont}(914)
+           |                      `-{switcheroo-cont}(916)
+           |-systemd(1685)-+-(sd-pam)(1686)
+           |               |-at-spi2-registr(2071)-+-{at-spi2-registr}(2073)
+           |               |                       `-{at-spi2-registr}(2074)
+           |               |-crashhelper(5359)---{crashhelper}(5360)
+           |               |-dbus-daemon(1709)
+           |               |-dconf-service(2038)-+-{dconf-service}(2043)
+           |               |                     `-{dconf-service}(2044)
+           |               |-evolution-addre(2045)-+-{evolution-addre}(2046)
+           |               |                       |-{evolution-addre}(2047)
+           |               |                       |-{evolution-addre}(2049)
+           |               |                       |-{evolution-addre}(2050)
+           |               |                       `-{evolution-addre}(2052)
+           |               |-evolution-calen(2022)-+-{evolution-calen}(2028)
+           |               |                       |-{evolution-calen}(2029)
+           |               |                       |-{evolution-calen}(2034)
+           |               |                       |-{evolution-calen}(2035)
+           |               |                       |-{evolution-calen}(2036)
+           |               |                       |-{evolution-calen}(2039)
+           |               |                       |-{evolution-calen}(2040)
+           |               |                       `-{evolution-calen}(2042)
+           |               |-evolution-sourc(1993)-+-{evolution-sourc}(2002)
+           |               |                       |-{evolution-sourc}(2003)
+           |               |                       `-{evolution-sourc}(2005)
+           |               |-gjs(2069)-+-{gjs}(2087)
+           |               |           |-{gjs}(2098)
+           |               |           |-{gjs}(2112)
+           |               |           `-{gjs}(2113)
+           |               |-gjs(2285)-+-{gjs}(2291)
+           |               |           |-{gjs}(2292)
+           |               |           |-{gjs}(2293)
+           |               |           `-{gjs}(2294)
+           |               |-gnome-session-b(1812)-+-at-spi-bus-laun(1861)-+-dbus-daemon(1872)
+           |               |                       |                       |-{at-spi-bus-laun}(1867)
+           |               |                       |                       |-{at-spi-bus-laun}(1868)
+           |               |                       |                       `-{at-spi-bus-laun}(1870)
+           |               |                       |-evolution-alarm(2119)-+-{evolution-alarm}(2246)
+           |               |                       |                       |-{evolution-alarm}(2249)
+           |               |                       |                       |-{evolution-alarm}(2251)
+           |               |                       |                       |-{evolution-alarm}(2305)
+           |               |                       |                       `-{evolution-alarm}(2315)
+           |               |                       |-gsd-disk-utilit(2155)-+-{gsd-disk-utilit}(2187)
+           |               |                       |                       `-{gsd-disk-utilit}(2192)
+           |               |                       |-update-notifier(2463)-+-{update-notifier}(2470)
+           |               |                       |                       |-{update-notifier}(2472)
+           |               |                       |                       `-{update-notifier}(2473)
+           |               |                       |-{gnome-session-b}(1813)
+           |               |                       |-{gnome-session-b}(1814)
+           |               |                       `-{gnome-session-b}(1821)
+           |               |-gnome-session-c(1802)---{gnome-session-c}(1806)
+           |               |-gnome-shell(1858)-+-Xwayland(2257)
+           |               |                   |-firefox(5208)-+-forkserver(5441)-+-Isolated Web Co(5662)-+-{Isolated Web Co}(5668)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5670)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5673)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5674)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5675)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5677)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5680)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5681)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5682)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5683)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5684)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5685)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(5686)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6150)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6182)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6453)
+           |               |                   |               |                  |                       `-{Isolated Web Co}(7857)
+           |               |                   |               |                  |-Isolated Web Co(6272)-+-{Isolated Web Co}(6276)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6277)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6278)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6279)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6280)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6282)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6283)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6284)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6285)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6286)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6287)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6288)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(6289)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9425)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9452)
+           |               |                   |               |                  |                       `-{Isolated Web Co}(9611)
+           |               |                   |               |                  |-Isolated Web Co(9403)-+-{Isolated Web Co}(9408)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9409)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9410)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9411)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9412)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9414)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9415)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9416)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9417)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9418)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9419)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9420)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9421)
+           |               |                   |               |                  |                       |-{Isolated Web Co}(9462)
+           |               |                   |               |                  |                       `-{Isolated Web Co}(9504)
+           |               |                   |               |                  |-Privileged Cont(5492)-+-{Privileged Cont}(5497)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5498)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5499)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5500)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5501)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5503)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5504)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5505)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5506)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5507)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5508)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5509)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5510)
+           |               |                   |               |                  |                       |-{Privileged Cont}(5511)
+           |               |                   |               |                  |                       `-{Privileged Cont}(6117)
+           |               |                   |               |                  |-RDD Process(5454)-+-{RDD Process}(5458)
+           |               |                   |               |                  |                   |-{RDD Process}(5462)
+           |               |                   |               |                  |                   `-{RDD Process}(5488)
+           |               |                   |               |                  |-Utility Process(5935)-+-{Utility Process}(5939)
+           |               |                   |               |                  |                       |-{Utility Process}(5940)
+           |               |                   |               |                  |                       `-{Utility Process}(5945)
+           |               |                   |               |                  |-Web Content(9429)-+-{Web Content}(9433)
+           |               |                   |               |                  |                   |-{Web Content}(9434)
+           |               |                   |               |                  |                   |-{Web Content}(9435)
+           |               |                   |               |                  |                   |-{Web Content}(9436)
+           |               |                   |               |                  |                   |-{Web Content}(9437)
+           |               |                   |               |                  |                   |-{Web Content}(9439)
+           |               |                   |               |                  |                   |-{Web Content}(9441)
+           |               |                   |               |                  |                   |-{Web Content}(9442)
+           |               |                   |               |                  |                   |-{Web Content}(9443)
+           |               |                   |               |                  |                   |-{Web Content}(9444)
+           |               |                   |               |                  |                   |-{Web Content}(9445)
+           |               |                   |               |                  |                   |-{Web Content}(9455)
+           |               |                   |               |                  |                   `-{Web Content}(9456)
+           |               |                   |               |                  |-Web Content(9468)-+-{Web Content}(9472)
+           |               |                   |               |                  |                   |-{Web Content}(9473)
+           |               |                   |               |                  |                   |-{Web Content}(9481)
+           |               |                   |               |                  |                   |-{Web Content}(9483)
+           |               |                   |               |                  |                   |-{Web Content}(9486)
+           |               |                   |               |                  |                   |-{Web Content}(9489)
+           |               |                   |               |                  |                   |-{Web Content}(9492)
+           |               |                   |               |                  |                   |-{Web Content}(9493)
+           |               |                   |               |                  |                   |-{Web Content}(9499)
+           |               |                   |               |                  |                   |-{Web Content}(9500)
+           |               |                   |               |                  |                   |-{Web Content}(9501)
+           |               |                   |               |                  |                   |-{Web Content}(9502)
+           |               |                   |               |                  |                   `-{Web Content}(9503)
+           |               |                   |               |                  |-Web Content(9474)-+-{Web Content}(9478)
+           |               |                   |               |                  |                   |-{Web Content}(9479)
+           |               |                   |               |                  |                   |-{Web Content}(9480)
+           |               |                   |               |                  |                   |-{Web Content}(9482)
+           |               |                   |               |                  |                   |-{Web Content}(9484)
+           |               |                   |               |                  |                   |-{Web Content}(9487)
+           |               |                   |               |                  |                   |-{Web Content}(9490)
+           |               |                   |               |                  |                   |-{Web Content}(9491)
+           |               |                   |               |                  |                   |-{Web Content}(9494)
+           |               |                   |               |                  |                   |-{Web Content}(9495)
+           |               |                   |               |                  |                   |-{Web Content}(9496)
+           |               |                   |               |                  |                   |-{Web Content}(9497)
+           |               |                   |               |                  |                   `-{Web Content}(9498)
+           |               |                   |               |                  `-WebExtensions(5446)-+-{WebExtensions}(5449)
+           |               |                   |               |                                        |-{WebExtensions}(5450)
+           |               |                   |               |                                        |-{WebExtensions}(5452)
+           |               |                   |               |                                        |-{WebExtensions}(5457)
+           |               |                   |               |                                        |-{WebExtensions}(5461)
+           |               |                   |               |                                        |-{WebExtensions}(5464)
+           |               |                   |               |                                        |-{WebExtensions}(5465)
+           |               |                   |               |                                        |-{WebExtensions}(5466)
+           |               |                   |               |                                        |-{WebExtensions}(5467)
+           |               |                   |               |                                        |-{WebExtensions}(5468)
+           |               |                   |               |                                        |-{WebExtensions}(5469)
+           |               |                   |               |                                        |-{WebExtensions}(5470)
+           |               |                   |               |                                        |-{WebExtensions}(5477)
+           |               |                   |               |                                        `-{WebExtensions}(5478)
+           |               |                   |               |-{firefox}(5357)
+           |               |                   |               |-{firefox}(5361)
+           |               |                   |               |-{firefox}(5362)
+           |               |                   |               |-{firefox}(5363)
+           |               |                   |               |-{firefox}(5364)
+           |               |                   |               |-{firefox}(5365)
+           |               |                   |               |-{firefox}(5380)
+           |               |                   |               |-{firefox}(5382)
+           |               |                   |               |-{firefox}(5384)
+           |               |                   |               |-{firefox}(5385)
+           |               |                   |               |-{firefox}(5386)
+           |               |                   |               |-{firefox}(5387)
+           |               |                   |               |-{firefox}(5390)
+           |               |                   |               |-{firefox}(5391)
+           |               |                   |               |-{firefox}(5396)
+           |               |                   |               |-{firefox}(5398)
+           |               |                   |               |-{firefox}(5399)
+           |               |                   |               |-{firefox}(5400)
+           |               |                   |               |-{firefox}(5401)
+           |               |                   |               |-{firefox}(5418)
+           |               |                   |               |-{firefox}(5421)
+           |               |                   |               |-{firefox}(5422)
+           |               |                   |               |-{firefox}(5423)
+           |               |                   |               |-{firefox}(5424)
+           |               |                   |               |-{firefox}(5425)
+           |               |                   |               |-{firefox}(5426)
+           |               |                   |               |-{firefox}(5427)
+           |               |                   |               |-{firefox}(5428)
+           |               |                   |               |-{firefox}(5429)
+           |               |                   |               |-{firefox}(5430)
+           |               |                   |               |-{firefox}(5431)
+           |               |                   |               |-{firefox}(5432)
+           |               |                   |               |-{firefox}(5433)
+           |               |                   |               |-{firefox}(5434)
+           |               |                   |               |-{firefox}(5435)
+           |               |                   |               |-{firefox}(5436)
+           |               |                   |               |-{firefox}(5437)
+           |               |                   |               |-{firefox}(5438)
+           |               |                   |               |-{firefox}(5439)
+           |               |                   |               |-{firefox}(5440)
+           |               |                   |               |-{firefox}(5445)
+           |               |                   |               |-{firefox}(5451)
+           |               |                   |               |-{firefox}(5453)
+           |               |                   |               |-{firefox}(5459)
+           |               |                   |               |-{firefox}(5460)
+           |               |                   |               |-{firefox}(5471)
+           |               |                   |               |-{firefox}(5472)
+           |               |                   |               |-{firefox}(5473)
+           |               |                   |               |-{firefox}(5474)
+           |               |                   |               |-{firefox}(5475)
+           |               |                   |               |-{firefox}(5493)
+           |               |                   |               |-{firefox}(5495)
+           |               |                   |               |-{firefox}(5636)
+           |               |                   |               |-{firefox}(5654)
+           |               |                   |               |-{firefox}(5655)
+           |               |                   |               |-{firefox}(5658)
+           |               |                   |               |-{firefox}(5664)
+           |               |                   |               |-{firefox}(5669)
+           |               |                   |               |-{firefox}(5809)
+           |               |                   |               |-{firefox}(5810)
+           |               |                   |               |-{firefox}(5811)
+           |               |                   |               |-{firefox}(5812)
+           |               |                   |               |-{firefox}(5938)
+           |               |                   |               |-{firefox}(6076)
+           |               |                   |               |-{firefox}(6092)
+           |               |                   |               |-{firefox}(6118)
+           |               |                   |               |-{firefox}(6135)
+           |               |                   |               |-{firefox}(6148)
+           |               |                   |               |-{firefox}(6149)
+           |               |                   |               |-{firefox}(6151)
+           |               |                   |               |-{firefox}(6189)
+           |               |                   |               |-{firefox}(6237)
+           |               |                   |               |-{firefox}(6258)
+           |               |                   |               |-{firefox}(6259)
+           |               |                   |               |-{firefox}(6260)
+           |               |                   |               |-{firefox}(6261)
+           |               |                   |               |-{firefox}(6262)
+           |               |                   |               |-{firefox}(6268)
+           |               |                   |               |-{firefox}(6273)
+           |               |                   |               |-{firefox}(9405)
+           |               |                   |               |-{firefox}(9430)
+           |               |                   |               |-{firefox}(9440)
+           |               |                   |               |-{firefox}(9469)
+           |               |                   |               |-{firefox}(9476)
+           |               |                   |               |-{firefox}(9514)
+           |               |                   |               `-{firefox}(9525)
+           |               |                   |-gjs(8273)-+-{gjs}(8277)
+           |               |                   |           |-{gjs}(8278)
+           |               |                   |           |-{gjs}(8280)
+           |               |                   |           |-{gjs}(8281)
+           |               |                   |           `-{gjs}(8288)
+           |               |                   |-{gnome-shell}(1874)
+           |               |                   |-{gnome-shell}(1881)
+           |               |                   |-{gnome-shell}(1882)
+           |               |                   |-{gnome-shell}(1916)
+           |               |                   |-{gnome-shell}(1918)
+           |               |                   |-{gnome-shell}(1919)
+           |               |                   |-{gnome-shell}(1920)
+           |               |                   |-{gnome-shell}(1922)
+           |               |                   |-{gnome-shell}(1931)
+           |               |                   |-{gnome-shell}(1934)
+           |               |                   |-{gnome-shell}(1935)
+           |               |                   |-{gnome-shell}(2405)
+           |               |                   |-{gnome-shell}(3810)
+           |               |                   `-{gnome-shell}(9622)
+           |               |-gnome-shell-cal(1952)-+-{gnome-shell-cal}(1970)
+           |               |                       |-{gnome-shell-cal}(1974)
+           |               |                       |-{gnome-shell-cal}(1985)
+           |               |                       |-{gnome-shell-cal}(1986)
+           |               |                       `-{gnome-shell-cal}(2020)
+           |               |-gnome-terminal(3836)---gnome-terminal.(3839)-+-{gnome-terminal.}(3840)
+           |               |                                              |-{gnome-terminal.}(3842)
+           |               |                                              `-{gnome-terminal.}(3843)
+           |               |-gnome-terminal(7989)---gnome-terminal.(7992)-+-{gnome-terminal.}(7993)
+           |               |                                              |-{gnome-terminal.}(7995)
+           |               |                                              `-{gnome-terminal.}(7996)
+           |               |-gnome-terminal-(3844)-+-bash(3862)
+           |               |                       |-bash(7997)
+           |               |                       |-bash(9552)---python(9624)-+-pstree(9633)
+           |               |                       |                           |-python(9625)
+           |               |                       |                           |-python(9626)
+           |               |                       |                           |-python(9627)
+           |               |                       |                           |-python(9628)
+           |               |                       |                           |-python(9629)
+           |               |                       |                           `-python(9630)
+           |               |                       |-{gnome-terminal-}(3845)
+           |               |                       |-{gnome-terminal-}(3847)
+           |               |                       `-{gnome-terminal-}(3848)
+           |               |-goa-daemon(1863)-+-{goa-daemon}(1885)
+           |               |                  |-{goa-daemon}(1887)
+           |               |                  `-{goa-daemon}(1888)
+           |               |-goa-identity-se(1892)-+-{goa-identity-se}(1903)
+           |               |                       `-{goa-identity-se}(1905)
+           |               |-gsd-a11y-settin(2086)-+-{gsd-a11y-settin}(2095)
+           |               |                       |-{gsd-a11y-settin}(2097)
+           |               |                       `-{gsd-a11y-settin}(2110)
+           |               |-gsd-color(2093)-+-{gsd-color}(2121)
+           |               |                 |-{gsd-color}(2129)
+           |               |                 `-{gsd-color}(2134)
+           |               |-gsd-datetime(2101)-+-{gsd-datetime}(2125)
+           |               |                    |-{gsd-datetime}(2136)
+           |               |                    `-{gsd-datetime}(2195)
+           |               |-gsd-housekeepin(2104)-+-{gsd-housekeepin}(2106)
+           |               |                       |-{gsd-housekeepin}(2116)
+           |               |                       `-{gsd-housekeepin}(2194)
+           |               |-gsd-keyboard(2114)-+-{gsd-keyboard}(2124)
+           |               |                    |-{gsd-keyboard}(2131)
+           |               |                    `-{gsd-keyboard}(2132)
+           |               |-gsd-media-keys(2115)-+-{gsd-media-keys}(2138)
+           |               |                      |-{gsd-media-keys}(2141)
+           |               |                      `-{gsd-media-keys}(2163)
+           |               |-gsd-power(2117)-+-{gsd-power}(2149)
+           |               |                 |-{gsd-power}(2153)
+           |               |                 `-{gsd-power}(2170)
+           |               |-gsd-print-notif(2118)-+-{gsd-print-notif}(2144)
+           |               |                       `-{gsd-print-notif}(2164)
+           |               |-gsd-printer(2210)-+-{gsd-printer}(2214)
+           |               |                   `-{gsd-printer}(2216)
+           |               |-gsd-rfkill(2120)-+-{gsd-rfkill}(2133)
+           |               |                  `-{gsd-rfkill}(2158)
+           |               |-gsd-screensaver(2127)-+-{gsd-screensaver}(2142)
+           |               |                       `-{gsd-screensaver}(2162)
+           |               |-gsd-sharing(2140)-+-{gsd-sharing}(2151)
+           |               |                   |-{gsd-sharing}(2154)
+           |               |                   `-{gsd-sharing}(2171)
+           |               |-gsd-smartcard(2145)-+-{gsd-smartcard}(2150)
+           |               |                     |-{gsd-smartcard}(2165)
+           |               |                     `-{gsd-smartcard}(2199)
+           |               |-gsd-sound(2147)-+-{gsd-sound}(2159)
+           |               |                 |-{gsd-sound}(2176)
+           |               |                 `-{gsd-sound}(2201)
+           |               |-gsd-wacom(2157)-+-{gsd-wacom}(2174)
+           |               |                 |-{gsd-wacom}(2177)
+           |               |                 `-{gsd-wacom}(2180)
+           |               |-gsd-xsettings(2328)-+-{gsd-xsettings}(2335)
+           |               |                     |-{gsd-xsettings}(2336)
+           |               |                     `-{gsd-xsettings}(2337)
+           |               |-gvfs-afc-volume(1895)-+-{gvfs-afc-volume}(1897)
+           |               |                       |-{gvfs-afc-volume}(1898)
+           |               |                       `-{gvfs-afc-volume}(1902)
+           |               |-gvfs-goa-volume(1852)-+-{gvfs-goa-volume}(1853)
+           |               |                       `-{gvfs-goa-volume}(1860)
+           |               |-gvfs-gphoto2-vo(1826)-+-{gvfs-gphoto2-vo}(1830)
+           |               |                       `-{gvfs-gphoto2-vo}(1832)
+           |               |-gvfs-mtp-volume(1833)-+-{gvfs-mtp-volume}(1835)
+           |               |                       `-{gvfs-mtp-volume}(1837)
+           |               |-gvfs-udisks2-vo(1815)-+-{gvfs-udisks2-vo}(1816)
+           |               |                       |-{gvfs-udisks2-vo}(1817)
+           |               |                       `-{gvfs-udisks2-vo}(1818)
+           |               |-gvfsd(1717)-+-gvfsd-trash(2055)-+-{gvfsd-trash}(2056)
+           |               |             |                   `-{gvfsd-trash}(2058)
+           |               |             |-{gvfsd}(1721)
+           |               |             `-{gvfsd}(1724)
+           |               |-gvfsd-fuse(1733)-+-{gvfsd-fuse}(1748)
+           |               |                  |-{gvfsd-fuse}(1749)
+           |               |                  |-{gvfsd-fuse}(1750)
+           |               |                  |-{gvfsd-fuse}(1751)
+           |               |                  `-{gvfsd-fuse}(1756)
+           |               |-gvfsd-metadata(2259)-+-{gvfsd-metadata}(2260)
+           |               |                      `-{gvfsd-metadata}(2261)
+           |               |-ibus-portal(2148)-+-{ibus-portal}(2161)
+           |               |                   `-{ibus-portal}(2173)
+           |               |-ibus-x11(2383)-+-{ibus-x11}(2398)
+           |               |                `-{ibus-x11}(2399)
+           |               |-pipewire(1692)---{pipewire}(1884)
+           |               |-pipewire-media-(1693)---{pipewire-media-}(1695)
+           |               |-pulseaudio(1694)-+-{pulseaudio}(1896)
+           |               |                  |-{pulseaudio}(1932)
+           |               |                  `-{pulseaudio}(1936)
+           |               |-sh(2078)---ibus-daemon(2081)-+-ibus-engine-sim(2254)-+-{ibus-engine-sim}(2255)
+           |               |                              |                       `-{ibus-engine-sim}(2256)
+           |               |                              |-ibus-extension-(2135)-+-{ibus-extension-}(2167)
+           |               |                              |                       |-{ibus-extension-}(2172)
+           |               |                              |                       `-{ibus-extension-}(2181)
+           |               |                              |-ibus-memconf(2130)-+-{ibus-memconf}(2156)
+           |               |                              |                    `-{ibus-memconf}(2168)
+           |               |                              |-{ibus-daemon}(2084)
+           |               |                              `-{ibus-daemon}(2094)
+           |               |-snap(5516)-+-{snap}(5517)
+           |               |            |-{snap}(5518)
+           |               |            |-{snap}(5519)
+           |               |            |-{snap}(5520)
+           |               |            |-{snap}(5522)
+           |               |            |-{snap}(5523)
+           |               |            |-{snap}(5524)
+           |               |            `-{snap}(5525)
+           |               |-snapd-desktop-i(1938)-+-{snapd-desktop-i}(2011)
+           |               |                       |-{snapd-desktop-i}(2012)
+           |               |                       `-{snapd-desktop-i}(2013)
+           |               |-tracker-miner-f(1789)-+-{tracker-miner-f}(1790)
+           |               |                       |-{tracker-miner-f}(1791)
+           |               |                       |-{tracker-miner-f}(1792)
+           |               |                       |-{tracker-miner-f}(1793)
+           |               |                       `-{tracker-miner-f}(1910)
+           |               |-vmtoolsd(2178)-+-{vmtoolsd}(2404)
+           |               |                |-{vmtoolsd}(2406)
+           |               |                `-{vmtoolsd}(2420)
+           |               |-xdg-desktop-por(2014)-+-{xdg-desktop-por}(2016)
+           |               |                       |-{xdg-desktop-por}(2017)
+           |               |                       |-{xdg-desktop-por}(2286)
+           |               |                       |-{xdg-desktop-por}(2402)
+           |               |                       |-{xdg-desktop-por}(2403)
+           |               |                       `-{xdg-desktop-por}(9613)
+           |               |-xdg-desktop-por(2019)-+-{xdg-desktop-por}(2030)
+           |               |                       |-{xdg-desktop-por}(2032)
+           |               |                       `-{xdg-desktop-por}(2033)
+           |               |-xdg-desktop-por(2295)-+-{xdg-desktop-por}(2296)
+           |               |                       |-{xdg-desktop-por}(2298)
+           |               |                       `-{xdg-desktop-por}(2299)
+           |               |-xdg-document-po(1715)-+-fusermount3(1738)
+           |               |                       |-{xdg-document-po}(1718)
+           |               |                       |-{xdg-document-po}(1719)
+           |               |                       |-{xdg-document-po}(1735)
+           |               |                       |-{xdg-document-po}(1743)
+           |               |                       |-{xdg-document-po}(1744)
+           |               |                       `-{xdg-document-po}(9615)
+           |               `-xdg-permission-(1726)-+-{xdg-permission-}(1730)
+           |                                       `-{xdg-permission-}(1732)
+           |-systemd-journal(365)
+           |-systemd-logind(893)
+           |-systemd-oomd(679)
+           |-systemd-resolve(680)
+           |-systemd-timesyn(682)---{systemd-timesyn}(728)
+           |-systemd-udevd(422)
+           |-udisksd(899)-+-{udisksd}(910)
+           |              |-{udisksd}(913)
+           |              |-{udisksd}(940)
+           |              `-{udisksd}(971)
+           |-unattended-upgr(975)---{unattended-upgr}(1051)
+           |-upowerd(1357)-+-{upowerd}(1377)
+           |               `-{upowerd}(1378)
+           |-vmtoolsd(743)-+-{vmtoolsd}(812)
+           |               |-{vmtoolsd}(813)
+           |               `-{vmtoolsd}(826)
+           |-vmware-vmblock-(402)-+-{vmware-vmblock-}(403)
+           |                      `-{vmware-vmblock-}(404)
+           `-wpa_supplicant(901)
+
