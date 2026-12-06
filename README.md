@@ -183,7 +183,10 @@ Every error prints `ERR <code>: <message>` and the shell returns to the prompt.
 - Memory is simulated in whole KB and there is no compaction, so external
   fragmentation can block a request even when enough total memory is free.
 - Stretch items for M4 (TLB, page replacement) and M5 (other scheduling
-  policies such as SCHED_BATCH) are not implemented.
+  policies such as SCHED_RR) are not implemented.
+- M5 stretch, SCHED_BATCH: `run_probe(batch=True, tag='_batch')` runs the
+  children with the SCHED_BATCH policy. Results are in
+  `results/probe_batch.csv` and `results/system_batch.txt`.
 - M5 stretch, 1 core versus all cores: `run_probe(pin=False, tag='_allcores')`
   runs the same children without `taskset`. It is not a shell command yet.
   Results are in `results/probe_allcores.csv` and `results/system_allcores.txt`.
