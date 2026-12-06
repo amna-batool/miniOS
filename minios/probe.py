@@ -71,7 +71,9 @@ def _has_exited(pid):
 
 
 def _save_system_info(path):
-    """Save uname, ps and pstree output for the experiment."""
+    """Lectures 3 and 4: save uname, ps and pstree output for the experiment.
+    ps shows the process state (STAT), nice value (NI) and priority (PRI);
+    pstree shows the parent-child process tree."""
     commands = [
         ["uname", "-r"],
         ["ps", "-eo", "pid,ni,pri,stat,comm"],
@@ -122,7 +124,9 @@ def run_probe(outdir="results"):
 
 
 def _write_results(children, outdir):
-    """Write results/probe.csv and print the summary table."""
+    """Lecture 7: write results/probe.csv and print the summary table.
+    The columns (wall time, CPU time, voluntary and non-voluntary switches)
+    are the scheduling metrics we compare with our simulator."""
     header = ["group", "nice", "pid", "wall_s", "utime_s", "stime_s",
               "voluntary", "nonvoluntary"]
     rows = [
