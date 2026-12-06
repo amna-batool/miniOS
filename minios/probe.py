@@ -27,15 +27,15 @@ IO_CODE = (
 )
 
 
-def _launch(group, code, nice):
+def _launch(group, code, nice, pin=True):
     """Start one child pinned to core 0 with the given nice value."""
     def set_nice():
         os.nice(nice)
 
-    proc = subprocess.Popen(
-        ["taskset", "-c", "0", sys.executable, "-c", code],
-        preexec_fn=set_nice,
-    )
+    cmd = [sys.executable, "-c", code]
+    if pin:
+        cmd = ["taskset", "-c", "0"] + cmd
+    proc = subprocess.Popen(cmd, preexec_fn=set_nice)
     return {"group": group, "nice": nice, "proc": proc, "pid": proc.pid}
 
 
@@ -91,10 +91,10 @@ def _save_system_info(path):
             f.write(out + "\n")
 
 
-def run_probe(outdir="results"):
+def run_probe(outdir="results", pin=True, tag=""):
     """Lectures 3, 4 and 7: compare real Linux scheduling (nice, context
     switches, CPU-bound vs I/O-bound) with our simulated scheduler."""
-    if shutil.which("taskset") is None:
+    if pin and shutil.which("taskset") is None:
         raise MiniOSError(E_BAD_STATE, "taskset not found (install util-linux)")
 
     os.makedirs(outdir, exist_ok=True)
@@ -102,12 +102,12 @@ def run_probe(outdir="results"):
 
     children = []
     for nice in NICE_VALUES:
-        children.append(_launch("cpu", CPU_CODE, nice))
+        children.append(_launch("cpu", CPU_CODE, nice, pin))
     for nice in NICE_VALUES:
-        children.append(_launch("io", IO_CODE, nice))
+        children.append(_launch("io", IO_CODE, nice, pin))
 
     time.sleep(0.3)  # let all children start, then snapshot the system
-    _save_system_info(os.path.join(outdir, "system.txt"))
+    _save_system_info(os.path.join(outdir, f"system{tag}.txt"))
 
     pending = list(children)
     while pending:
@@ -120,10 +120,10 @@ def run_probe(outdir="results"):
                 pending.remove(child)
         time.sleep(0.005)
 
-    _write_results(children, outdir)
+    _write_results(children, outdir, tag)
 
 
-def _write_results(children, outdir):
+def _write_results(children, outdir, tag=""):
     """Lecture 7: write results/probe.csv and print the summary table.
     The columns (wall time, CPU time, voluntary and non-voluntary switches)
     are the scheduling metrics we compare with our simulator."""
@@ -134,7 +134,7 @@ def _write_results(children, outdir):
          c["utime"], c["stime"], c["voluntary"], c["nonvoluntary"]]
         for c in children
     ]
-    with open(os.path.join(outdir, "probe.csv"), "w", newline="") as f:
+    with open(os.path.join(outdir, f"probe{tag}.csv"), "w", newline="") as f:
         writer = csv.writer(f)
         writer.writerow(header)
         writer.writerows(rows)
@@ -143,7 +143,7 @@ def _write_results(children, outdir):
     for r in rows:
         print(f"{r[0]:<5} {r[1]:>4} {r[2]:>6} {r[3]:>8} {r[4]:>5} "
               f"{r[5]:>5} {r[6]:>5} {r[7]:>7}")
-    print(f"OK: wrote {outdir}/probe.csv and {outdir}/system.txt")
+    print(f"OK: wrote {outdir}/probe{tag}.csv and {outdir}/system{tag}.txt")
 
 
 if __name__ == "__main__":
