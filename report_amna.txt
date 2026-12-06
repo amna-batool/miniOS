@@ -1,0 +1,113 @@
+M0 TO M4 PROJECT CONTRIBUTION REPORT
+Member: Amna (amna-batool)
+
+PROJECT: MiniOS Operating System Simulator
+
+1. M0 - SHELL AND PROCESS MANAGEMENT
+
+Files:
+minios/__main__.py
+minios/shell.py
+minios/pcb.py
+
+Implemented:
+- Interactive MiniOS shell (REPL).
+- Process Control Block (PCB).
+- Process creation using spawn.
+- Process termination using kill.
+- Process listing using ps.
+- Loading processes from CSV files.
+- Reset and exit commands.
+- Standardized error handling.
+
+2. M1 - CPU SCHEDULING
+
+File: minios/scheduler.py
+
+Implemented scheduling algorithms:
+- First Come First Served (FCFS)
+- Shortest Job First (SJF)
+- Shortest Remaining Time First (SRTF)
+- Round Robin (RR)
+- Priority Scheduling
+
+Features:
+- Tick-driven scheduling simulation.
+- Gantt chart generation.
+- Waiting time calculation.
+- Turnaround time calculation.
+- Response time calculation.
+- Average performance statistics.
+
+3. M2 - PROCESS SYNCHRONIZATION
+
+File: minios/sync_lab.py
+
+Implemented:
+- Bounded Buffer problem.
+- Race Condition demonstration.
+- Race Condition prevention using locks.
+- Dining Philosophers problem.
+- Thread synchronization using locks and semaphores.
+
+4. M3 - DEADLOCK AVOIDANCE
+
+File: minios/banker.py
+
+Implemented:
+- Banker's safety algorithm.
+- Available resource vector.
+- Allocation matrix.
+- Maximum demand matrix.
+- Need matrix.
+- SAFE and UNSAFE state detection.
+- Resource request algorithm.
+- GRANTED and DENIED request results.
+
+5. M4 - MEMORY MANAGEMENT AND PAGING
+
+Files:
+minios/memory.py
+minios/tlb.py
+minios/paging.py
+
+Implemented:
+- Contiguous memory allocation.
+- First Fit allocation.
+- Best Fit allocation.
+- Worst Fit allocation.
+- Memory deallocation.
+- External fragmentation calculation.
+- Page size configuration.
+- Page table management.
+- Logical-to-physical address translation.
+- Translation Lookaside Buffer (TLB).
+- TLB hit and miss tracking.
+- LRU-based TLB replacement.
+- FIFO page replacement algorithm.
+- LRU page replacement algorithm.
+- Optimal page replacement algorithm.
+
+6. TESTING
+
+Test files include:
+- tests/test_m0.py
+- tests/test_m1a.py
+- tests/test_m1b.py
+- tests/test_m2.py
+- tests/test_m3.py
+- tests/test_m4.py
+- tests/test_paging.py
+
+Latest verified project test result:
+105 tests passed.
+
+7. CONCLUSION
+
+The implementation covers process management, CPU scheduling,
+process synchronization, deadlock avoidance and memory management.
+
+Additional memory-management features include TLB caching
+and FIFO, LRU and Optimal page replacement algorithms.
+
+The project was tested using Python pytest.
