@@ -16,6 +16,7 @@ from minios import sync_lab
 from minios import banker
 from minios import probe
 from minios import bench
+from minios import paging
 from minios.memory import MemoryManager
 
 PROMPT = "minios> "
@@ -36,6 +37,7 @@ HELP_TEXT = """Commands:
   pagesize <bytes>
   pagetable <pid> <f0 f1 f2 ...>
   translate <pid> <logical>
+  page <fifo|lru|opt> <frames> <pages...>
   probe                                       run the Linux validation experiment
   bench                                       run the scheduler benchmark (results/bench.csv)
   reset                                       remove all processes
@@ -243,6 +245,35 @@ def cmd_translate(args, state):
     state["memory"].translate(pid, logical)
 
 
+def cmd_page(args, state):
+    if len(args) < 3:
+        usage_error("page <fifo|lru|opt> <frames> <pages...>")
+
+    algorithms = {
+        "fifo": paging.fifo,
+        "lru": paging.lru,
+        "opt": paging.optimal,
+    }
+
+    algorithm = algorithms.get(args[0].lower())
+    if algorithm is None:
+        usage_error("page <fifo|lru|opt> <frames> <pages...>")
+
+    capacity = parse_int(args[1], "frames", 1)
+    references = [
+        parse_int(x, "page number", 0) for x in args[2:]
+    ]
+
+    result = algorithm(references, capacity)
+
+    print("ALGORITHM:", result["algorithm"])
+    print("PAGE FAULTS:", result["faults"])
+    print("PAGE HITS:", result["hits"])
+
+    for i, frames in enumerate(result["history"]):
+        print(f"STEP {i+1}: {frames}")
+
+
 def cmd_probe(args, state):
     """M5: run the real-Linux experiment (nice, context switches)."""
     if args:
@@ -276,6 +307,7 @@ COMMANDS = {
     "pagesize": cmd_pagesize,
     "pagetable": cmd_pagetable,
     "translate": cmd_translate,
+    "page": cmd_page,
     "probe": cmd_probe,
     "bench": cmd_bench,
 }
