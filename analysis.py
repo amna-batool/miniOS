@@ -37,3 +37,34 @@ def ci95(values):
         return mean, 0.0
     sem = values.std(ddof=1) / math.sqrt(n)     # standard error
     return mean, T_95.get(n - 1, 1.96) * sem
+
+
+def algo_rows(data, workload, algo):
+    """Rows of one algorithm on one workload (RR: only the chosen quantum)."""
+    rows = data[(data["workload"] == workload) & (data["algo"] == algo)]
+    if algo == "rr":
+        rows = rows[rows["quantum"] == RR_QUANTUM]
+    return rows
+
+
+def plot_bars(data, column, ylabel, title, filename):
+    """One bar chart per workload: mean of `column` per algorithm with
+    95% confidence-interval error bars across the seeds."""
+    # Lecture 7 (ch. 6): scheduling criteria. We average over the seeds
+    # because one random workload could favour one algorithm by luck.
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4))
+    for ax, workload in zip(axes, WORKLOADS):
+        means, errors = [], []
+        for algo in ALGOS:
+            mean, half = ci95(algo_rows(data, workload, algo)[column])
+            means.append(mean)
+            errors.append(half)
+        ax.bar(ALGOS, means, yerr=errors, capsize=4, color="#4c78a8")
+        ax.set_title("%s workload" % workload)
+        ax.set_xlabel("Scheduling algorithm (RR quantum = %d)" % RR_QUANTUM)
+        ax.set_ylabel(ylabel)
+    fig.suptitle(title)
+    fig.tight_layout()
+    os.makedirs(PLOT_DIR, exist_ok=True)
+    fig.savefig(os.path.join(PLOT_DIR, filename), dpi=120)
+    plt.close(fig)
