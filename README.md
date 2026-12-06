@@ -183,5 +183,8 @@ Every error prints `ERR <code>: <message>` and the shell returns to the prompt.
 - Memory is simulated in whole KB and there is no compaction, so external
   fragmentation can block a request even when enough total memory is free.
 - Stretch items for M4 (TLB, page replacement) and M5 (other scheduling
-  policies, 1 core versus all cores) are not implemented.
+  policies such as SCHED_BATCH) are not implemented.
+- M5 stretch, 1 core versus all cores: `run_probe(pin=False, tag='_allcores')`
+  runs the same children without `taskset`. It is not a shell command yet.
+  Results are in `results/probe_allcores.csv` and `results/system_allcores.txt`.
 - M6 (`bench.py`, `analysis.py`) is not finished yet.
