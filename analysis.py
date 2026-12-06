@@ -68,3 +68,32 @@ def plot_bars(data, column, ylabel, title, filename):
     os.makedirs(PLOT_DIR, exist_ok=True)
     fig.savefig(os.path.join(PLOT_DIR, filename), dpi=120)
     plt.close(fig)
+
+
+def plot_quantum(data, filename="rr_quantum.png"):
+    """RR quantum versus waiting time (left) and switches (right)."""
+    # Lecture 7 (ch. 6): Round Robin. A small quantum means many context
+    # switches; a large quantum makes RR behave like FCFS.
+    rr = data[data["algo"] == "rr"]
+    fig, (ax_wt, ax_sw) = plt.subplots(1, 2, figsize=(11, 4))
+    for workload in WORKLOADS:
+        part = rr[rr["workload"] == workload]
+        by_q = part.groupby("quantum")
+        ax_wt.plot(by_q["avg_wt"].mean(), marker="o", label=workload)
+        ax_sw.plot(by_q["switches"].mean(), marker="o", label=workload)
+    ax_wt.set_title("RR: quantum vs average waiting time")
+    ax_wt.set_xlabel("Time quantum (ticks)")
+    ax_wt.set_ylabel("Average waiting time (ticks, log scale)")
+    ax_wt.set_yscale("log")     # cpu waits are much larger than the others
+    ax_sw.set_title("RR: quantum vs context switches")
+    ax_sw.set_xlabel("Time quantum (ticks)")
+    ax_sw.set_ylabel("Context switches per run (count)")
+    for ax in (ax_wt, ax_sw):
+        ax.set_xscale("log", base=2)
+        ax.set_xticks([1, 2, 4, 8, 16])
+        ax.set_xticklabels(["1", "2", "4", "8", "16"])
+        ax.legend()
+    fig.tight_layout()
+    os.makedirs(PLOT_DIR, exist_ok=True)
+    fig.savefig(os.path.join(PLOT_DIR, filename), dpi=120)
+    plt.close(fig)
