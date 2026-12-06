@@ -8,7 +8,7 @@ file) and it simulates:
 - **CPU scheduling** (FCFS, SJF, SRTF, Round Robin, Priority),
 - **synchronization** (producer/consumer, race condition, dining philosophers),
 - **deadlock avoidance** (Banker's algorithm),
-- **memory management** (contiguous allocation and simple paging).
+- **memory management** (first/best/worst-fit allocation, paging, a 4-entry LRU TLB, and FIFO/LRU/Optimal page replacement).
 
 Two extra parts check and compare the model: `probe` runs a real experiment on
 the Linux kernel and compares it with our model (M5), and `bench` with
@@ -60,7 +60,9 @@ Run the benchmark and make the plots (M6):
     minios/scheduler.py  CPU scheduler (M1)
     minios/sync_lab.py   synchronization lab (M2)
     minios/banker.py     Banker's algorithm (M3)
-    minios/memory.py     memory management and paging (M4)
+    minios/memory.py     memory management, paging and TLB integration (M4)
+    minios/tlb.py        Translation Lookaside Buffer with LRU replacement
+    minios/paging.py     FIFO, LRU and Optimal page replacement
     minios/probe.py      Ubuntu validation experiment (M5)
     minios/bench.py      workload generator, benchmark and fairness numbers (M6)
     analysis.py          plots and summary table from the CSV files (M6)
@@ -74,10 +76,10 @@ Run the benchmark and make the plots (M6):
 | Module | Commands |
 |---|---|
 | M0 | help, load <file>, ps, spawn <name> <arrival> <burst> <priority>, kill <pid>, reset, exit |
-| M1 | sched <algo> [quantum]  (algo: fcfs, sjf, srtf, rr, priority) |
+| M1 | sched <algo> [quantum] [--animate]  (algo: fcfs, sjf, srtf, rr, priority) |
 | M2 | sync bounded-buffer, sync race, sync philosophers 5 |
 | M3 | bankers <file>, request <pid> <r1 r2 ...> |
-| M4 | mem init <KB>, mem, malloc <pid> <KB> <strategy>, free <pid>, pagesize <bytes>, pagetable <pid> <f0 f1 f2 ...>, translate <pid> <logical> |
+| M4 | mem init <KB>, mem, malloc <pid> <KB> <strategy>, free <pid>, pagesize <bytes>, pagetable <pid> <f0 f1 f2 ...>, translate <pid> <logical>, tlb [stats|clear], page <fifo|lru|opt> <frames> <pages...>, pagecompare <frames> <pages...> |
 | M5 | probe |
 | M6 | bench |
 
@@ -103,7 +105,7 @@ Example workload (`workloads/sample.csv`):
 
 ## M1 - CPU scheduler
 
-`sched <algo> [quantum]` runs a **tick-driven** simulation: time is an integer
+`sched <algo> [quantum] [--animate]` runs a **tick-driven** simulation: time is an integer
 counter that goes up one tick at a time, and the scheduler decides at every
 tick which process runs. There is no `sleep`, so a run is instant and
 repeatable. If no process has arrived yet the CPU is shown as `IDLE`.
@@ -111,7 +113,7 @@ repeatable. If no process has arrived yet the CPU is shown as `IDLE`.
 Tie-break rule: earlier arrival first, then lower PID. The default quantum for
 `rr` is 4.
 
-It prints the Gantt chart, one row per process and the averages. For example,
+It prints the Gantt chart, one row per process and the averages. Add `--animate` to display the Gantt segments sequentially in the terminal. For example,
 `sched srtf` on the sample workload gives:
 
     GANTT: [0-P1-1] [1-P2-4] [4-P1-8] [8-P4-14] [14-P3-22]
@@ -172,9 +174,10 @@ then the word `max` followed by one row per process.
   (external fragmentation) and the largest hole.
 - `pagesize <bytes>` sets the page size and `pagetable <pid> <f0 f1 ...>` maps
   page 0, 1, 2 ... of a process to the given frames.
-- `translate <pid> <logical>` prints
-  `PAGE=<p> OFFSET=<o> FRAME=<f> PHYSICAL=<addr>`
-  or `INVALID: page beyond page table.`. Translation uses a 4-entry LRU TLB cache.
+- `translate <pid> <logical>` prints the page, offset, frame and physical address, plus `TLB=HIT` or `TLB=MISS`; an out-of-range page prints `INVALID: page beyond page table.`. Translation uses a 4-entry LRU TLB cache.
+- `tlb` or `tlb stats` displays TLB capacity, hits, misses, hit ratio, effective access time and current entries. `tlb clear` clears its entries and counters.
+- `page fifo <frames> <pages...>`, `page lru <frames> <pages...>` and `page opt <frames> <pages...>` simulate the corresponding page-replacement algorithm and print page faults, hits and frame history. `opt` selects the Optimal algorithm.
+- `pagecompare <frames> <pages...>` runs FIFO, LRU and Optimal on the same reference string and reports the algorithm with the fewest page faults.
 
 Example (page size 4096, page table 5 2 7 1):
 
@@ -182,7 +185,7 @@ Example (page size 4096, page table 5 2 7 1):
     minios> pagesize 4096
     minios> pagetable 1 5 2 7 1
     minios> translate 1 9000
-    PAGE=2 OFFSET=808 FRAME=7 PHYSICAL=29480
+    PAGE=2 OFFSET=808 FRAME=7 PHYSICAL=29480 TLB=MISS
     minios> translate 1 16400
     INVALID: page beyond page table.
 
@@ -280,7 +283,7 @@ limits of the study are in `report_khansa.txt`.
 
 ## Tests
 
-`python -m pytest -q` runs the automated tests (110 in the latest verified local test run):
+`python -m pytest -q` runs the automated tests (110 passed in the latest test run shared by the project team):
 
 | File | What it tests |
 |---|---|
@@ -334,8 +337,7 @@ The shell does not crash on bad input.
 - Memory is simulated in whole KB and there is no compaction, so external
   fragmentation can block a request even when enough total memory is free.
 - `sync philosophers` only accepts 5 philosophers.
-- Stretch items for M4 (TLB, page replacement) and M5 (other scheduling
-  policies such as SCHED_RR) are not implemented.
+- Page replacement is a simulation over the supplied reference string; it does not model disk I/O or a full virtual-memory subsystem.
 - M5 stretch, SCHED_BATCH: `run_probe(batch=True, tag='_batch')` runs the
   children with the SCHED_BATCH policy. Results are in
   `results/probe_batch.csv` and `results/system_batch.txt`.
