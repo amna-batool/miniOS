@@ -87,13 +87,13 @@ def run_benchmark(seeds=SEEDS):
     return rows
 
 
-def write_csv(rows, path):
+def write_csv(rows, path, columns=COLUMNS):
     """Write the rows to a CSV file with the exact column names."""
     folder = os.path.dirname(path)
     if folder:
         os.makedirs(folder, exist_ok=True)
     with open(path, "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        writer = csv.DictWriter(f, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
