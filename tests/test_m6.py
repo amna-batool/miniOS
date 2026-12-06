@@ -61,3 +61,14 @@ def test_hand_computed_fcfs_on_sample():
               PCB(3, "P3", 2, 8, 4), PCB(4, "P4", 3, 6, 3)]
     assert simulate(sample, "fcfs")["avg_wt"] == 5.75
     assert simulate(sample, "sjf")["avg_wt"] == 5.25
+
+
+def test_shell_bench_rejects_arguments(capsys):
+    from minios import shell
+    shell.execute("bench now", {})
+    assert capsys.readouterr().out.startswith("ERR 2:")
+
+
+def test_shell_bench_is_a_known_command():
+    from minios import shell
+    assert "bench" in shell.COMMANDS
