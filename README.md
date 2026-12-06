@@ -174,7 +174,7 @@ then the word `max` followed by one row per process.
   page 0, 1, 2 ... of a process to the given frames.
 - `translate <pid> <logical>` prints
   `PAGE=<p> OFFSET=<o> FRAME=<f> PHYSICAL=<addr>`
-  or `INVALID: page beyond page table.`
+  or `INVALID: page beyond page table.`. Translation uses a 4-entry LRU TLB cache.
 
 Example (page size 4096, page table 5 2 7 1):
 
@@ -280,7 +280,7 @@ limits of the study are in `report_khansa.txt`.
 
 ## Tests
 
-`python -m pytest -q` runs the automated tests (94 at the time of writing):
+`python -m pytest -q` runs the automated tests (110 in the latest verified local test run):
 
 | File | What it tests |
 |---|---|
@@ -289,7 +289,9 @@ limits of the study are in `report_khansa.txt`.
 | tests/test_m1b.py | SRTF, Round Robin and Priority |
 | tests/test_m2.py | synchronization lab |
 | tests/test_m3.py | Banker's algorithm |
-| tests/test_m4.py | memory allocation and paging |
+| tests/test_m4.py | memory allocation, paging and TLB |
+| tests/test_paging.py | FIFO, LRU and Optimal page replacement |
+| tests/test_pagecompare.py | Page replacement comparison |
 | tests/test_probe.py | probe experiment |
 | tests/test_m6.py | workload generator, benchmark rows, CSV format, bench command |
 | tests/test_analysis.py | confidence interval and summary table |
