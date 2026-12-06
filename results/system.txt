@@ -290,30 +290,47 @@ $ ps -eo pid,ni,pri,stat,comm
    5935   0  19 Sl   Utility Process
    6272   0  19 Sl   Isolated Web Co
    6542   0  19 S    ssh-agent
-   7886   0  19 I    kworker/u256:2-flush-8:0
-   7889   0  19 I    kworker/1:0-mm_percpu_wq
    7989   0  19 S    gnome-terminal
    7992   0  19 Sl   gnome-terminal.
    7997   0  19 Ss+  bash
-   8273   0  19 Sl   gjs
-   8315   0  19 I    kworker/0:0-mm_percpu_wq
-   9186   0  19 R    kworker/u256:1+flush-8:0
-   9329   0  19 I    kworker/u256:3-events_power_efficient
    9403   0  19 Sl   Isolated Web Co
-   9428   0  19 I    kworker/0:2-events
    9429   0  19 Sl   Web Content
    9468   0  19 Sl   Web Content
    9474   0  19 Sl   Web Content
-   9509   0  19 I    kworker/1:1-events
-   9552   0  19 Ss   bash
-   9624   0  19 S+   python
-   9625   0  19 R+   python
-   9626   5  14 RN+  python
-   9627  10   9 RN+  python
-   9628   0  19 S+   python
-   9629   5  14 SN+  python
-   9630  10   9 RN+  python
-   9632   0  19 R+   ps
+   9552   0  19 Ss+  bash
+   9662   0  19 S    gnome-terminal
+   9665   0  19 Sl   gnome-terminal.
+   9670   0  19 Ss+  bash
+   9839   0  19 S    gnome-terminal
+   9842   0  19 Sl   gnome-terminal.
+   9847   0  19 Ss+  bash
+  10368   0  19 I    kworker/0:0-events
+  10448   0  19 I    kworker/1:1-events
+  10467   0  19 S    gnome-terminal
+  10470   0  19 Sl   gnome-terminal.
+  10475   0  19 Ss+  bash
+  10520   0  19 I    kworker/u256:0-flush-8:0
+  10642   0  19 I    kworker/u256:3-events_freezable_power_
+  10723   0  19 S    gnome-terminal
+  10726   0  19 Sl   gnome-terminal.
+  10731   0  19 Ss   bash
+  10873   0  19 I    kworker/u256:1-flush-8:0
+  10876   0  19 S+   git
+  10877   0  19 S+   pager
+  10889   0  19 I    kworker/1:0
+  10929   0  19 I    kworker/0:1-events
+  10951   0  19 Sl   gjs
+  10990   0  19 S    gnome-terminal
+  10993   0  19 Sl   gnome-terminal.
+  10998   0  19 Ss   bash
+  11132   0  19 R+   python
+  11133   0  19 R+   python
+  11134   5  14 RN+  python
+  11135  10   9 RN+  python
+  11136   0  19 S+   python
+  11137   5  14 SN+  python
+  11138  10   9 RN+  python
+  11140   0  19 R+   ps
 
 $ pstree -p
 systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
@@ -454,8 +471,7 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                   |               |                  |                       |-{Isolated Web Co}(6288)
            |               |                   |               |                  |                       |-{Isolated Web Co}(6289)
            |               |                   |               |                  |                       |-{Isolated Web Co}(9425)
-           |               |                   |               |                  |                       |-{Isolated Web Co}(9452)
-           |               |                   |               |                  |                       `-{Isolated Web Co}(9611)
+           |               |                   |               |                  |                       `-{Isolated Web Co}(9452)
            |               |                   |               |                  |-Isolated Web Co(9403)-+-{Isolated Web Co}(9408)
            |               |                   |               |                  |                       |-{Isolated Web Co}(9409)
            |               |                   |               |                  |                       |-{Isolated Web Co}(9410)
@@ -485,7 +501,8 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                   |               |                  |                       |-{Privileged Cont}(5509)
            |               |                   |               |                  |                       |-{Privileged Cont}(5510)
            |               |                   |               |                  |                       |-{Privileged Cont}(5511)
-           |               |                   |               |                  |                       `-{Privileged Cont}(6117)
+           |               |                   |               |                  |                       |-{Privileged Cont}(6117)
+           |               |                   |               |                  |                       `-{Privileged Cont}(11111+
            |               |                   |               |                  |-RDD Process(5454)-+-{RDD Process}(5458)
            |               |                   |               |                  |                   |-{RDD Process}(5462)
            |               |                   |               |                  |                   `-{RDD Process}(5488)
@@ -626,16 +643,16 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                   |               |-{firefox}(6273)
            |               |                   |               |-{firefox}(9405)
            |               |                   |               |-{firefox}(9430)
-           |               |                   |               |-{firefox}(9440)
            |               |                   |               |-{firefox}(9469)
            |               |                   |               |-{firefox}(9476)
            |               |                   |               |-{firefox}(9514)
-           |               |                   |               `-{firefox}(9525)
-           |               |                   |-gjs(8273)-+-{gjs}(8277)
-           |               |                   |           |-{gjs}(8278)
-           |               |                   |           |-{gjs}(8280)
-           |               |                   |           |-{gjs}(8281)
-           |               |                   |           `-{gjs}(8288)
+           |               |                   |               |-{firefox}(10896)
+           |               |                   |               `-{firefox}(11086)
+           |               |                   |-gjs(10951)-+-{gjs}(10953)
+           |               |                   |            |-{gjs}(10954)
+           |               |                   |            |-{gjs}(10956)
+           |               |                   |            |-{gjs}(10957)
+           |               |                   |            `-{gjs}(10963)
            |               |                   |-{gnome-shell}(1874)
            |               |                   |-{gnome-shell}(1881)
            |               |                   |-{gnome-shell}(1882)
@@ -648,8 +665,7 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                   |-{gnome-shell}(1934)
            |               |                   |-{gnome-shell}(1935)
            |               |                   |-{gnome-shell}(2405)
-           |               |                   |-{gnome-shell}(3810)
-           |               |                   `-{gnome-shell}(9622)
+           |               |                   `-{gnome-shell}(3810)
            |               |-gnome-shell-cal(1952)-+-{gnome-shell-cal}(1970)
            |               |                       |-{gnome-shell-cal}(1974)
            |               |                       |-{gnome-shell-cal}(1985)
@@ -661,15 +677,35 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |-gnome-terminal(7989)---gnome-terminal.(7992)-+-{gnome-terminal.}(7993)
            |               |                                              |-{gnome-terminal.}(7995)
            |               |                                              `-{gnome-terminal.}(7996)
+           |               |-gnome-terminal(9662)---gnome-terminal.(9665)-+-{gnome-terminal.}(9666)
+           |               |                                              |-{gnome-terminal.}(9668)
+           |               |                                              `-{gnome-terminal.}(9669)
+           |               |-gnome-terminal(9839)---gnome-terminal.(9842)-+-{gnome-terminal.}(9843)
+           |               |                                              |-{gnome-terminal.}(9845)
+           |               |                                              `-{gnome-terminal.}(9846)
+           |               |-gnome-terminal(10467)---gnome-terminal.(10470)-+-{gnome-terminal.}(10471)
+           |               |                                                |-{gnome-terminal.}(10473)
+           |               |                                                `-{gnome-terminal.}(10474)
+           |               |-gnome-terminal(10723)---gnome-terminal.(10726)-+-{gnome-terminal.}(10727)
+           |               |                                                |-{gnome-terminal.}(10729)
+           |               |                                                `-{gnome-terminal.}(10730)
+           |               |-gnome-terminal(10990)---gnome-terminal.(10993)-+-{gnome-terminal.}(10994)
+           |               |                                                |-{gnome-terminal.}(10997)
+           |               |                                                `-{gnome-terminal.}(10996)
            |               |-gnome-terminal-(3844)-+-bash(3862)
            |               |                       |-bash(7997)
-           |               |                       |-bash(9552)---python(9624)-+-pstree(9633)
-           |               |                       |                           |-python(9625)
-           |               |                       |                           |-python(9626)
-           |               |                       |                           |-python(9627)
-           |               |                       |                           |-python(9628)
-           |               |                       |                           |-python(9629)
-           |               |                       |                           `-python(9630)
+           |               |                       |-bash(9552)
+           |               |                       |-bash(9670)
+           |               |                       |-bash(9847)
+           |               |                       |-bash(10475)
+           |               |                       |-bash(10731)---git(10876)---pager(10877)
+           |               |                       |-bash(10998)---python(11132)-+-pstree(11141)
+           |               |                       |                             |-python(11133)
+           |               |                       |                             |-python(11134)
+           |               |                       |                             |-python(11135)
+           |               |                       |                             |-python(11136)
+           |               |                       |                             |-python(11137)
+           |               |                       |                             `-python(11138)
            |               |                       |-{gnome-terminal-}(3845)
            |               |                       |-{gnome-terminal-}(3847)
            |               |                       `-{gnome-terminal-}(3848)
@@ -786,8 +822,7 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                       |-{xdg-desktop-por}(2017)
            |               |                       |-{xdg-desktop-por}(2286)
            |               |                       |-{xdg-desktop-por}(2402)
-           |               |                       |-{xdg-desktop-por}(2403)
-           |               |                       `-{xdg-desktop-por}(9613)
+           |               |                       `-{xdg-desktop-por}(2403)
            |               |-xdg-desktop-por(2019)-+-{xdg-desktop-por}(2030)
            |               |                       |-{xdg-desktop-por}(2032)
            |               |                       `-{xdg-desktop-por}(2033)
@@ -799,8 +834,7 @@ systemd(1)-+-ModemManager(942)-+-{ModemManager}(964)
            |               |                       |-{xdg-document-po}(1719)
            |               |                       |-{xdg-document-po}(1735)
            |               |                       |-{xdg-document-po}(1743)
-           |               |                       |-{xdg-document-po}(1744)
-           |               |                       `-{xdg-document-po}(9615)
+           |               |                       `-{xdg-document-po}(1744)
            |               `-xdg-permission-(1726)-+-{xdg-permission-}(1730)
            |                                       `-{xdg-permission-}(1732)
            |-systemd-journal(365)
