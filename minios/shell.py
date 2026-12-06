@@ -15,6 +15,7 @@ from minios import scheduler
 from minios import sync_lab
 from minios import banker
 from minios import probe
+from minios import bench
 from minios.memory import MemoryManager
 
 PROMPT = "minios> "
@@ -36,6 +37,7 @@ HELP_TEXT = """Commands:
   pagetable <pid> <f0 f1 f2 ...>
   translate <pid> <logical>
   probe                                       run the Linux validation experiment
+  bench                                       run the scheduler benchmark (results/bench.csv)
   reset                                       remove all processes
   exit                                        leave MiniOS"""
 
@@ -247,6 +249,14 @@ def cmd_probe(args, state):
         usage_error("probe")
     probe.run_probe()
 
+def cmd_bench(args, state):
+    """M6: run all algorithms on 3 seeded workloads, write bench.csv."""
+    if args:
+        usage_error("bench")
+    try:
+        bench.main()
+    except OSError as exc:
+        raise MiniOSError(E_FILE, "cannot write bench.csv: %s" % exc.strerror)
 
 COMMANDS = {
     "help": cmd_help,
@@ -267,6 +277,7 @@ COMMANDS = {
     "pagetable": cmd_pagetable,
     "translate": cmd_translate,
     "probe": cmd_probe,
+    "bench": cmd_bench,
 }
 
 
