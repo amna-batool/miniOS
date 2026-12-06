@@ -387,7 +387,8 @@ COMMANDS = {
     "translate": cmd_translate,
     "tlb": cmd_tlb,
     "page": cmd_page,
-    "pagecompare": cmd_pagecompare,\n    "probe": cmd_probe,
+    "pagecompare": cmd_pagecompare,
+    "probe": cmd_probe,
     "bench": cmd_bench,
 }
 
