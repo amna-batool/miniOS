@@ -117,6 +117,10 @@ def main():
               "Average waiting time per algorithm (mean, 95% CI, 10 seeds)",
               "avg_wait.png")
     plot_quantum(data)
+    fair = load_data("results/fairness.csv")
+    plot_bars(fair, "max_wt", "Maximum waiting time (ticks)",
+              "Longest wait of any process per algorithm (mean, 95% CI, 10 seeds)",
+              "max_wait.png")
     plot_bars(data, "avg_rt", "Average response time (ticks)",
               "Average response time per algorithm (mean, 95% CI, 10 seeds)",
               "avg_response.png")
