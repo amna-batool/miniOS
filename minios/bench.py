@@ -1,0 +1,45 @@
+"""bench.py - benchmark generator (M6).
+
+Lecture 7 (ch. 6): different workloads favour different scheduling
+algorithms, so we generate seeded workloads and compare the algorithms.
+Only the standard library is used (rule C1).
+"""
+import random
+
+from minios.pcb import PCB, MiniOSError, E_USAGE
+
+NUM_PROCS = 50
+WORKLOADS = ("cpu", "interactive", "mixed")
+
+SHORT_BURST = (1, 5)        # (min, max) burst length in ticks
+LONG_BURST = (20, 60)
+# arrival times are spread over this many ticks
+ARRIVAL_SPREAD = {"cpu": 200, "interactive": 80, "mixed": 150}
+
+
+def make_workload(kind, seed, n=NUM_PROCS):
+    """Build n PCBs for one workload kind, using the given seed."""
+    # Lecture 7 (ch. 6): workload characterisation. CPU-heavy jobs have
+    # long bursts, interactive jobs have short bursts, and a mixed
+    # workload has 80% short and 20% long jobs. A private random
+    # generator makes the same seed give the same workload every time.
+    if kind not in WORKLOADS:
+        raise MiniOSError(E_USAGE, "unknown workload '%s' (use %s)"
+                          % (kind, "|".join(WORKLOADS)))
+    rng = random.Random(seed)
+    if kind == "cpu":
+        lengths = ["long"] * n
+    elif kind == "interactive":
+        lengths = ["short"] * n
+    else:
+        n_long = n // 5
+        lengths = ["long"] * n_long + ["short"] * (n - n_long)
+        rng.shuffle(lengths)
+    procs = []
+    for pid, length in enumerate(lengths, start=1):
+        low, high = SHORT_BURST if length == "short" else LONG_BURST
+        arrival = rng.randint(0, ARRIVAL_SPREAD[kind])
+        burst = rng.randint(low, high)
+        priority = rng.randint(1, 5)
+        procs.append(PCB(pid, "P%d" % pid, arrival, burst, priority))
+    return procs
