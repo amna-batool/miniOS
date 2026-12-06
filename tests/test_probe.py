@@ -32,3 +32,9 @@ def test_launch_without_pin_runs_child():
     from minios.probe import _launch
     child = _launch("cpu", "pass", 0, pin=False)
     assert child["proc"].wait(timeout=10) == 0
+
+
+def test_launch_with_batch_policy_runs_child():
+    from minios.probe import _launch
+    child = _launch("cpu", "pass", 0, pin=False, batch=True)
+    assert child["proc"].wait(timeout=10) == 0

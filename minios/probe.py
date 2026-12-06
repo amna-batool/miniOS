@@ -27,10 +27,12 @@ IO_CODE = (
 )
 
 
-def _launch(group, code, nice, pin=True):
+def _launch(group, code, nice, pin=True, batch=False):
     """Start one child pinned to core 0 with the given nice value."""
     def set_nice():
         os.nice(nice)
+        if batch:
+            os.sched_setscheduler(0, os.SCHED_BATCH, os.sched_param(0))
 
     cmd = [sys.executable, "-c", code]
     if pin:
@@ -91,7 +93,7 @@ def _save_system_info(path):
             f.write(out + "\n")
 
 
-def run_probe(outdir="results", pin=True, tag=""):
+def run_probe(outdir="results", pin=True, tag="", batch=False):
     """Lectures 3, 4 and 7: compare real Linux scheduling (nice, context
     switches, CPU-bound vs I/O-bound) with our simulated scheduler."""
     if pin and shutil.which("taskset") is None:
@@ -102,9 +104,9 @@ def run_probe(outdir="results", pin=True, tag=""):
 
     children = []
     for nice in NICE_VALUES:
-        children.append(_launch("cpu", CPU_CODE, nice, pin))
+        children.append(_launch("cpu", CPU_CODE, nice, pin, batch))
     for nice in NICE_VALUES:
-        children.append(_launch("io", IO_CODE, nice, pin))
+        children.append(_launch("io", IO_CODE, nice, pin, batch))
 
     time.sleep(0.3)  # let all children start, then snapshot the system
     _save_system_info(os.path.join(outdir, f"system{tag}.txt"))
