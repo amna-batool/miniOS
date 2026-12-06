@@ -96,3 +96,14 @@ def write_csv(rows, path):
         writer = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def main(path="results/bench.csv"):
+    """Run the whole benchmark and save it to results/bench.csv."""
+    rows = run_benchmark()
+    write_csv(rows, path)
+    print("wrote %d rows to %s" % (len(rows), path))
+
+
+if __name__ == "__main__":
+    main()
