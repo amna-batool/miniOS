@@ -324,6 +324,34 @@ def cmd_tlb(args, state):
     state["memory"].tlb.show_stats()
 
 
+def cmd_pagecompare(args, state):
+    """Compare FIFO, LRU and OPT page replacement algorithms."""
+    if len(args) < 3:
+        usage_error("pagecompare <frames> <pages...>")
+
+    capacity = parse_int(args[0], "frames", 1)
+    pages = [parse_int(x, "page", 0) for x in args[1:]]
+
+    results = [
+        paging.fifo(pages, capacity),
+        paging.lru(pages, capacity),
+        paging.optimal(pages, capacity),
+    ]
+
+    print("PAGE REPLACEMENT COMPARISON")
+    print("-" * 45)
+
+    for result in results:
+        print(
+            f'{result["algorithm"]}: '
+            f'FAULTS={result["faults"]} '
+            f'HITS={result["hits"]}'
+        )
+
+    best = min(results, key=lambda result: result["faults"])
+    print(f'BEST ALGORITHM: {best["algorithm"]}')
+
+
 def cmd_probe(args, state):
     """M5: run the real-Linux experiment (nice, context switches)."""
     if args:
@@ -359,7 +387,7 @@ COMMANDS = {
     "translate": cmd_translate,
     "tlb": cmd_tlb,
     "page": cmd_page,
-    "probe": cmd_probe,
+    "pagecompare": cmd_pagecompare,\n    "probe": cmd_probe,
     "bench": cmd_bench,
 }
 
