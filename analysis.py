@@ -112,6 +112,8 @@ def summary_table(data):
 
 def main():
     """Make all plots from results/bench.csv and print the summary."""
+    # Lecture 7 (ch. 6): comparing scheduling algorithms. The benchmark
+    # numbers become plots and one table, so the policies can be compared.
     data = load_data()
     plot_bars(data, "avg_wt", "Average waiting time (ticks)",
               "Average waiting time per algorithm (mean, 95% CI, 10 seeds)",
