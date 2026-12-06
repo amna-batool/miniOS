@@ -1,5 +1,7 @@
 """M4: Contiguous memory allocation and paging."""
 
+from minios.tlb import TLB
+
 from minios.pcb import (
     MiniOSError, E_BAD_NUMBER, E_BAD_STATE, E_NO_SUCH_PID
 )
@@ -11,6 +13,7 @@ class MemoryManager:
         self.allocations = {}
         self.page_size = None
         self.page_tables = {}
+        self.tlb = TLB(capacity=4)
 
     def init(self, size_kb):
         if size_kb <= 0:
@@ -118,6 +121,7 @@ class MemoryManager:
 
         self.page_size = size
         self.page_tables.clear()
+        self.tlb.clear()
 
         print(f"OK: page size set to {size} bytes")
 
@@ -129,6 +133,7 @@ class MemoryManager:
             raise MiniOSError(E_BAD_NUMBER, "invalid PID or frame numbers")
 
         self.page_tables[pid] = list(frames)
+        self.tlb.invalidate_pid(pid)
         print(f"OK: page table set for PID {pid}: {frames}")
 
     def translate(self, pid, logical):
@@ -149,10 +154,17 @@ class MemoryManager:
             print("INVALID: page beyond page table.")
             return
 
-        frame = frames[page]
+        frame = self.tlb.lookup(pid, page)
+        status = "HIT"
+
+        if frame is None:
+            status = "MISS"
+            frame = frames[page]
+            self.tlb.insert(pid, page, frame)
+
         physical = frame * self.page_size + offset
 
         print(
             f"PAGE={page} OFFSET={offset} "
-            f"FRAME={frame} PHYSICAL={physical}"
+            f"FRAME={frame} PHYSICAL={physical} TLB={status}"
         )
