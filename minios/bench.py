@@ -7,6 +7,7 @@ Only the standard library is used (rule C1).
 import random
 
 from minios.pcb import PCB, MiniOSError, E_USAGE
+from minios.scheduler import simulate
 
 NUM_PROCS = 50
 WORKLOADS = ("cpu", "interactive", "mixed")
@@ -43,3 +44,28 @@ def make_workload(kind, seed, n=NUM_PROCS):
         priority = rng.randint(1, 5)
         procs.append(PCB(pid, "P%d" % pid, arrival, burst, priority))
     return procs
+
+
+COLUMNS = ["workload", "seed", "algo", "quantum", "avg_wt", "avg_tat",
+           "avg_rt", "cpu_util", "throughput", "switches"]
+SEEDS = tuple(range(1, 11))             # 10 seeds per workload
+QUANTA = (1, 2, 4, 8, 16)               # RR quantum sweep
+NON_RR_ALGOS = ("fcfs", "sjf", "srtf", "priority")
+
+
+def run_one(kind, seed, algo, quantum=None):
+    """Run one algorithm on one seeded workload; return one CSV row."""
+    pcbs = make_workload(kind, seed)
+    result = simulate(pcbs, algo, quantum)
+    return {
+        "workload": kind,
+        "seed": seed,
+        "algo": algo,
+        "quantum": "" if quantum is None else quantum,
+        "avg_wt": round(result["avg_wt"], 4),
+        "avg_tat": round(result["avg_tat"], 4),
+        "avg_rt": round(result["avg_rt"], 4),
+        "cpu_util": round(result["cpu_util"], 4),
+        "throughput": round(result["throughput"], 6),
+        "switches": result["switches"],
+    }
