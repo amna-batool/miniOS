@@ -35,3 +35,16 @@ def test_mixed_has_20_percent_long_jobs():
 def test_unknown_workload_raises_error():
     with pytest.raises(MiniOSError):
         make_workload("nothing", 1)
+
+
+def test_benchmark_has_270_rows():
+    assert len(run_benchmark()) == 270
+
+
+def test_csv_header_and_rows(tmp_path):
+    path = tmp_path / "bench.csv"
+    write_csv(run_benchmark(seeds=(1,)), str(path))
+    with open(path) as f:
+        rows = list(csv.reader(f))
+    assert rows[0] == COLUMNS
+    assert len(rows) == 1 + 27
