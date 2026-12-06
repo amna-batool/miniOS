@@ -15,3 +15,11 @@ def test_jain_index_sample_fcfs_waits():
 
 def test_jain_index_all_zero_is_one():
     assert jain_index([0, 0]) == 1.0
+def test_fairness_row_has_the_right_columns():
+    row = fairness("mixed", 1, "fcfs")
+    assert list(row.keys()) == FAIRNESS_COLUMNS
+
+
+def test_run_fairness_has_270_rows():
+    assert len(run_fairness()) == 270
+
