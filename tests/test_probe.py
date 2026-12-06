@@ -26,3 +26,9 @@ def test_save_system_info(tmp_path):
 def test_probe_command_rejects_arguments(capsys):
     shell.execute("probe extra", {})
     assert "ERR 2: usage: probe" in capsys.readouterr().out
+
+
+def test_launch_without_pin_runs_child():
+    from minios.probe import _launch
+    child = _launch("cpu", "pass", 0, pin=False)
+    assert child["proc"].wait(timeout=10) == 0
