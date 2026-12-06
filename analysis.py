@@ -97,3 +97,14 @@ def plot_quantum(data, filename="rr_quantum.png"):
     os.makedirs(PLOT_DIR, exist_ok=True)
     fig.savefig(os.path.join(PLOT_DIR, filename), dpi=120)
     plt.close(fig)
+
+
+def summary_table(data):
+    """Mean average waiting time per workload and algorithm (for the report)."""
+    rows = []
+    for workload in WORKLOADS:
+        row = {"workload": workload}
+        for algo in ALGOS:
+            row[algo] = round(algo_rows(data, workload, algo)["avg_wt"].mean(), 1)
+        rows.append(row)
+    return pd.DataFrame(rows).set_index("workload")
