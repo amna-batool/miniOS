@@ -57,6 +57,8 @@ NON_RR_ALGOS = ("fcfs", "sjf", "srtf", "priority")
 
 def run_one(kind, seed, algo, quantum=None):
     """Run one algorithm on one seeded workload; return one CSV row."""
+    # Lecture 7 (ch. 6): scheduling criteria. One run of one algorithm gives
+    # one CSV row: waiting, turnaround and response time, CPU use and switches.
     pcbs = make_workload(kind, seed)
     result = simulate(pcbs, algo, quantum)
     return {
