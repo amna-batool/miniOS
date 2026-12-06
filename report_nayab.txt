@@ -1,0 +1,36 @@
+M5 - Ubuntu validation experiment (Nayab)
+
+What we did: probe starts 3 CPU-bound and 3 I/O-bound children with nice
+0, 5 and 10, all pinned to one core with taskset -c 0. It reads context
+switches from /proc/<pid>/status and CPU times from /proc/<pid>/stat, and
+saves results/probe.csv and results/system.txt. We ran it 5 times on a
+quiet machine; the trend was the same every time.
+
+Answers:
+1. The CPU-bound group had many more non-voluntary context switches
+   (about 90 to 220 per process) than the I/O-bound group (2 to 17).
+2. A CPU-bound process never leaves the CPU by itself, so the kernel
+   pre-empts it when its time slice ends.
+3. An I/O-bound process sleeps in every round, so it had about 101
+   voluntary switches in every run, while CPU-bound processes had only 1.
+4. Nice changed the finish time of CPU-bound processes: nice 0 finished in
+   3.7 to 5.3 s, nice 5 in 6.1 to 8.3 s and nice 10 in 7.8 to 10.3 s.
+5. A higher nice value means lower priority, so the process gets a smaller
+   share of the single core and finishes later.
+6. For I/O-bound processes the effect was small (1.7 to 2.8 s) because they
+   spend most of their time sleeping.
+7. Difference from our model: our Round Robin gives every process the same
+   quantum and ignores priority, but Linux gives CPU time according to the
+   nice value.
+
+Stretch (1 core versus all cores, one run, 2-core VM): CPU-bound finish
+times were 3.4, 4.1 and 5.6 s for nice 0, 5 and 10, shorter than on one
+core, because the processes could run on two cores.
+
+Contribution statement
+Amna (amna-batool): M0, M1, M2, M3, M4 and their tests.
+Nayab (nayab-gul701): M5 probe (probe.py, probe command, entry point),
+tests for M4 and M5, README, M5 answers for the report.
+Khansa (Khansa279): M6 (bench.py, analysis.py), only if it is pushed.
+
+Signed: ____________  ____________  ____________
