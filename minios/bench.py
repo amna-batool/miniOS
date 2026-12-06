@@ -4,6 +4,8 @@ Lecture 7 (ch. 6): different workloads favour different scheduling
 algorithms, so we generate seeded workloads and compare the algorithms.
 Only the standard library is used (rule C1).
 """
+import csv
+import os
 import random
 
 from minios.pcb import PCB, MiniOSError, E_USAGE
@@ -83,3 +85,14 @@ def run_benchmark(seeds=SEEDS):
             for quantum in QUANTA:
                 rows.append(run_one(kind, seed, "rr", quantum))
     return rows
+
+
+def write_csv(rows, path):
+    """Write the rows to a CSV file with the exact column names."""
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
