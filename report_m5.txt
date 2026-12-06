@@ -1,0 +1,17 @@
+M5 answers
+
+1. The CPU-bound group had many more non-voluntary context switches
+   (about 90 to 220 per process) than the I/O-bound group (2 to 17).
+2. A CPU-bound process never leaves the CPU by itself, so the kernel
+   pre-empts it when its time slice ends.
+3. An I/O-bound process sleeps in every round, so it had about 101
+   voluntary switches in every run, while CPU-bound processes had only 1.
+4. Nice changed the finish time of CPU-bound processes: nice 0 finished in
+   3.7 to 5.3 s, nice 5 in 6.1 to 8.3 s and nice 10 in 7.8 to 10.3 s.
+5. A higher nice value means lower priority, so the process gets a smaller
+   share of the single core and finishes later.
+6. For I/O-bound processes the effect was small (1.7 to 2.8 s) because they
+   spend most of their time sleeping.
+7. Difference from our model: our Round Robin gives every process the same
+   quantum and ignores priority, but Linux gives CPU time according to the
+   nice value.
