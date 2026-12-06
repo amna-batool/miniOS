@@ -98,6 +98,17 @@ def write_csv(rows, path, columns=COLUMNS):
         writer.writerows(rows)
 
 
+FAIRNESS_COLUMNS = ["workload", "seed", "algo", "quantum", "max_wt", "jain"]
+
+
+def jain_index(waits):
+    """Jain's fairness index of a list of waiting times."""
+    squares = sum(w * w for w in waits)
+    if squares == 0:
+        return 1.0              # nobody waited, so it is perfectly fair
+    return sum(waits) ** 2 / (len(waits) * squares)
+
+
 def main(path="results/bench.csv"):
     """Run the whole benchmark and save it to results/bench.csv."""
     rows = run_benchmark()
