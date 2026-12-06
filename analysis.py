@@ -118,9 +118,9 @@ def main():
               "avg_wait.png")
     plot_quantum(data)
     plot_bars(data, "avg_rt", "Average response time (ticks)",
-             "Average response time per algorithm (mean, 95% CI, 10 seeds)",
-             "avg_response.png")
- print("Mean average waiting time (ticks), RR quantum = %d:" % RR_QUANTUM)
+              "Average response time per algorithm (mean, 95% CI, 10 seeds)",
+              "avg_response.png")
+    print("Mean average waiting time (ticks), RR quantum = %d:" % RR_QUANTUM)
     print(summary_table(data))
     print("plots saved in %s/" % PLOT_DIR)
 
