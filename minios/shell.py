@@ -317,11 +317,16 @@ def cmd_page(args, state):
 
 
 def cmd_tlb(args, state):
-    """Display Translation Lookaside Buffer statistics."""
-    if args:
-        usage_error("tlb")
+    """Display or clear Translation Lookaside Buffer."""
+    tlb = state["memory"].tlb
 
-    state["memory"].tlb.show_stats()
+    if not args or args == ["stats"]:
+        tlb.show_stats()
+    elif args == ["clear"]:
+        tlb.clear()
+        print("OK: TLB cleared")
+    else:
+        usage_error("tlb [stats|clear]")
 
 
 def cmd_pagecompare(args, state):
